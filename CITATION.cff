@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the paper below."
+title: "Interval coverage for hyperfine parameters in folded Mössbauer spectra: code and data"
+authors:
+  - family-names: Hossain
+    given-names: Imran
+    affiliation: "University of Oklahoma"
+  - family-names: Roly
+    given-names: M. K.
+    affiliation: "University of Oklahoma"
+  - family-names: Billah
+    given-names: Areef
+    affiliation: "King Fahd University of Petroleum and Minerals"
+license: MIT
+repository-code: "https://github.com/ImranHossain204/mossbauer-interval-coverage"
+version: "1.0.0"
+date-released: "2026-12-29"
+preferred-citation:
+  type: article
+  title: "Interval coverage for hyperfine parameters in folded Mössbauer spectra"
+  authors:
+    - family-names: Hossain
+      given-names: Imran
+    - family-names: Roly
+      given-names: M. K.
+    - family-names: Billah
+      given-names: Areef
+  journal: "Measurement Science and Technology"
+  year: 2026
+  notes: "Submitted"

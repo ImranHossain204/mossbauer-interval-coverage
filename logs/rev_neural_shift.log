@@ -1,0 +1,38 @@
+calib done
+inprior done
+f2 done
+dB done
+B1 done
+all done
+
+threshold (95th pct of in-prior score): 2.08
+
+inprior  n=300  flagged 0.07
+   all      : B1 net 0.043(0.82) lsq 0.249(0.56) | B2 net 0.304(0.78) lsq 0.766(0.48) | f2 net 0.044(0.71) lsq 0.118(0.53)
+   flagged  : B1 net 0.058(0.67) lsq 0.926(0.24) | B2 net 0.641(0.62) lsq 2.583(0.00) | f2 net 0.056(0.67) lsq 0.360(0.05)
+   unflagged: B1 net 0.042(0.83) lsq 0.048(0.58) | B2 net 0.262(0.79) lsq 0.358(0.52) | f2 net 0.043(0.72) lsq 0.073(0.57)
+
+f2       n=200  flagged 0.08
+   all      : B1 net 0.060(0.76) lsq 0.078(0.60) | B2 net 0.133(0.79) lsq 0.118(0.64) | f2 net 0.064(0.43) lsq 0.067(0.71)
+   flagged  : B1 net 0.122(0.44) lsq 0.209(0.12) | B2 net 0.211(0.56) lsq 0.305(0.38) | f2 net 0.111(0.06) lsq 0.165(0.50)
+   unflagged: B1 net 0.051(0.79) lsq 0.053(0.65) | B2 net 0.124(0.80) lsq 0.084(0.66) | f2 net 0.058(0.47) lsq 0.051(0.73)
+
+dB       n=200  flagged 0.14
+   all      : B1 net 0.030(0.91) lsq 0.022(0.62) | B2 net 0.548(0.56) lsq 0.326(0.69) | f2 net 0.025(0.78) lsq 0.031(0.72)
+   flagged  : B1 net 0.042(0.89) lsq 0.020(0.71) | B2 net 1.223(0.00) lsq 0.491(0.54) | f2 net 0.038(0.68) lsq 0.016(0.68)
+   unflagged: B1 net 0.028(0.91) lsq 0.022(0.61) | B2 net 0.325(0.66) lsq 0.290(0.72) | f2 net 0.022(0.79) lsq 0.032(0.73)
+
+B1       n=200  flagged 0.57
+   all      : B1 net 0.249(0.24) lsq 0.045(0.60) | B2 net 0.437(0.66) lsq 0.530(0.55) | f2 net 0.083(0.58) lsq 0.076(0.60)
+   flagged  : B1 net 0.315(0.01) lsq 0.047(0.57) | B2 net 0.529(0.56) lsq 0.626(0.54) | f2 net 0.100(0.47) lsq 0.078(0.57)
+   unflagged: B1 net 0.105(0.55) lsq 0.043(0.65) | B2 net 0.266(0.79) lsq 0.364(0.55) | f2 net 0.053(0.74) lsq 0.074(0.65)
+
+all      n=200  flagged 0.77
+   all      : B1 net 0.276(0.16) lsq 0.026(0.68) | B2 net 0.909(0.32) lsq 0.052(0.72) | f2 net 0.095(0.30) lsq 0.018(0.67)
+   flagged  : B1 net 0.310(0.08) lsq 0.027(0.69) | B2 net 1.030(0.20) lsq 0.041(0.74) | f2 net 0.106(0.21) lsq 0.016(0.65)
+   unflagged: B1 net 0.108(0.43) lsq 0.024(0.66) | B2 net 0.247(0.68) lsq 0.079(0.68) | f2 net 0.038(0.62) lsq 0.022(0.72)
+
+prior-matched (box-bounded) least squares, in-prior set:
+   B1 RMSE  network 0.043 | box-bounded LSQ 0.046 | unbounded LSQ 0.249
+   B2 RMSE  network 0.304 | box-bounded LSQ 0.430 | unbounded LSQ 0.766
+   f2 RMSE  network 0.044 | box-bounded LSQ 0.072 | unbounded LSQ 0.118

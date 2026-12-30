@@ -1,0 +1,8 @@
+Dthin_thin 50
+Dthin_thin 100
+Dthin_thin 150
+Dthin_thin 200
+Dthin_thin   ols        delta 0.52/0.85 b+0.0002 | B0 0.62/0.87 b+0.0011 | sB 0.58/0.88 b-0.0122
+Dthin_thin   ar         delta 0.65/0.92 b-0.0000 | B0 0.71/0.93 b+0.0010 | sB 0.69/0.95 b-0.0127
+Dthin_thin   fold_known delta 0.67/0.97 b+0.0001 | B0 0.73/0.94 b+0.0011 | sB 0.69/0.96 b-0.0128
+Dthin_thin   fold_prof  delta 0.67/0.96 b+0.0001 | B0 0.74/0.95 b+0.0011 | sB 0.69/0.96 b-0.0128

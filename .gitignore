@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+data/
+models_w2/
+.DS_Store

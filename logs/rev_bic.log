@@ -1,0 +1,18 @@
+D_thick 25
+D_thick 50
+D_thick 75
+D_thick 100
+D_thick 125
+D_thick 150
+D_thick 175
+D_thick 200
+D_thick: P(dBIC>0) 0.48  P(dBIC>6) 0.32  median -0.2
+D_thin 25
+D_thin 50
+D_thin 75
+D_thin 100
+D_thin 125
+D_thin 150
+D_thin 175
+D_thin 200
+D_thin: P(dBIC>0) 0.00  P(dBIC>6) 0.00  median -6.3

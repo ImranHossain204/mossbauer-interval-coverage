@@ -1,0 +1,9 @@
+Dthick 25
+Dthick 50
+Dthick 75
+Dthick 100
+Dthick raw      delta 0.71/0.92 b+0.0002 rmse 0.0035 | B0 0.61/0.95 b-0.0046 rmse 0.0282 | sB 0.68/0.95 b-0.0244 rmse 0.1020
+Dthick fold_Amu delta 0.71/0.92 b+0.0002 rmse 0.0035 | B0 0.61/0.95 b-0.0046 rmse 0.0282 | sB 0.68/0.95 b-0.0244 rmse 0.1020
+Dthick fold     delta 0.71/0.92 b+0.0002 rmse 0.0035 | B0 0.61/0.95 b-0.0046 rmse 0.0282 | sB 0.68/0.94 b-0.0229 rmse 0.1010
+Dthick ar       delta 0.66/0.91 b+0.0002 rmse 0.0035 | B0 0.56/0.93 b-0.0045 rmse 0.0285 | sB 0.63/0.90 b-0.0208 rmse 0.0992
+Dthick ols      delta 0.53/0.82 b+0.0002 rmse 0.0035 | B0 0.47/0.82 b-0.0046 rmse 0.0283 | sB 0.50/0.79 b-0.0211 rmse 0.1000

@@ -1,0 +1,8 @@
+Dthick_thick 50
+Dthick_thick 100
+Dthick_thick 150
+Dthick_thick ols        delta 0.50/0.81 b-0.0002 | B0 0.50/0.80 b-0.0022 | sB 0.57/0.87 b-0.0104
+Dthick_thick ar         delta 0.61/0.93 b-0.0002 | B0 0.64/0.93 b-0.0021 | sB 0.64/0.94 b-0.0099
+Dthick_thick fold_known delta 0.65/0.95 b-0.0002 | B0 0.67/0.94 b-0.0022 | sB 0.69/0.94 b-0.0128
+Dthick_thick fold_prof  delta 0.66/0.94 b-0.0002 | B0 0.68/0.94 b-0.0022 | sB 0.68/0.94 b-0.0128
+Dthick: P(dBIC>0) 0.54  P(>6) 0.39

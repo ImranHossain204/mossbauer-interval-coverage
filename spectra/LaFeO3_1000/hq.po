@@ -1,0 +1,96 @@
+ WMOSS Program            For contact: www.wmoss.org
+ 'hq.po                                   '
+ '
+          Example param input file for Heff + efg +DSz^2 model                  
+                                                  '
+ '
+          Note: if eta .ne. 0, then use symmetry > 1  i.e. 2,3 or 4             
+                                                  '
+ '
+ Reduced Chi squared =    0.768 for fit to data:                                
+                                                  '
+ '
+  LFO 1000.b                                                                    
+                                                  '
+ ------------------------------------------------------------
+ Fit Controls
+   #   name             value
+    1 'Nfipar    '        12
+    2 'Version # '        -6
+    3 'Report>Prn'         1
+    4 'Maxit Glob'        99
+    5 'Maxit Locl'     69999
+    6 'Maxit Area'        99
+    7 'Report Glo'         1
+    8 'Report Loc'         1
+    9 'N Anneal  '        10
+   10 'Perturb   '         0
+   11 'Theor.Modl'        51
+   12 'Fit Method'         5
+ ------------------------------------------------------------
+ Parameter Output File
+ 'hq.po                                   '
+ ------------------------------------------------------------
+ Global Integer Parameters
+   #   name             value
+  101 'Ngipar    '         7
+  102 'Ngpar     '         1
+  103 'N Sites   '         2
+  104 'Symmetry  '         1
+  105 'Ntheta    '        10
+  106 'Distribu. '         1
+  107 'NELStates '         6
+ ------------------------------------------------------------
+ Global Nonlinear Parameters
+   #   name          value          kon        lb           ub
+  101 'SigmaTheta'  1.000000          0  0.000000      500.0000    
+Local  1  Local  1  Local  1  Local  1  Local  1  Local  1  
+ Local Integer Parameters
+   #   name             value
+  101 'NLIPAR    '         3
+  102 'NLPAR     '        12
+  103 'Nlnpar    '         1
+ ------------------------------------------------------------
+ Local Linear Parameters
+   #   name          value          kon        wt
+  101 'Rel. Area ' 0.8763626        101  1.000000    
+ ------------------------------------------------------------
+ Local Nonlinear Parameters
+   #   name          value          kon        lb           ub
+  101 'FWHM[mm/s]' 0.2755806        101  0.000000      2.500000    
+  102 'Shift     ' 0.3670450        102 0.2000000     0.5000000    
+  103 'Hint [kG] ' -525.0653        103 -600.0000     -400.0000    
+  104 'Theta[deg]'  77.93855        104  0.000000      180.0000    
+  105 'Phi       '  56.55743        105  0.000000      90.00000    
+  106 'dEq       ' 0.1672998        106  0.000000      1.500000    
+  107 'Eta       '  0.000000          0  0.000000      1.000000    
+  108 'Al efg    '  0.000000          0  0.000000      180.0000    
+  109 'Be efg    '  0.000000          0  0.000000      180.0000    
+  110 'Ga efg    '  0.000000          0  0.000000      180.0000    
+  111 'D         ' -287.0537        111 -300.0000     -.1000000    
+  112 'R.Toggle  '  1.000000          0  0.000000      1.000000    
+Local  2  Local  2  Local  2  Local  2  Local  2  Local  2  
+ Local Integer Parameters
+   #   name             value
+  201 'NLIPAR    '         3
+  202 'NLPAR     '        12
+  203 'Nlnpar    '         1
+ ------------------------------------------------------------
+ Local Linear Parameters
+   #   name          value          kon        wt
+  201 'Rel Area 2' 0.7980439E-01    201  1.000000    
+ ------------------------------------------------------------
+ Local Nonlinear Parameters
+   #   name          value          kon        lb           ub
+  201 'FWHM[mm/s]' 0.2760368        201  0.000000      2.500000    
+  202 'Shift     ' 0.4364903        202 0.2000000     0.5000000    
+  203 'Hint [kG] ' -502.8897        203 -600.0000     -400.0000    
+  204 'Theta[deg]'  54.12156        204  0.000000      180.0000    
+  205 'Phi       '  23.50647        205  0.000000      90.00000    
+  206 'dEq       '  1.193748        206  0.000000      1.500000    
+  207 'Eta       '  0.000000          0  0.000000      1.000000    
+  208 'Al efg    '  0.000000          0  0.000000      180.0000    
+  209 'Be efg    '  0.000000          0  0.000000      180.0000    
+  210 'Ga efg    '  0.000000          0  0.000000      180.0000    
+  211 'D         ' -287.0537        111 -5.000000     -.1000000    
+  212 'R.Toggle  '  1.000000          0  0.000000      1.000000    

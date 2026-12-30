@@ -1,0 +1,142 @@
+ Annealing Log:
+
+ineal =    0
+  this chi^2 =      0.658
+  best chi^2 =      0.658
+  global = 
+  local  =      0.321     0.370  -519.676   117.651    13.174     0.272  -154.769     0.472     0.378  -501.892   111.215     0.031     0.123
+  g area =
+  linear =      0.612     0.401
+  blines =      0.000
+
+ineal =    1
+  this chi^2 =      0.677
+  best chi^2 =      0.658
+  global = 
+  local  =      0.330     0.371  -519.479    71.140    58.660     0.145  -153.617     0.468     0.373  -501.039     5.518    15.924     0.000
+  g area =
+  linear =      0.645     0.369
+  blines =      0.000
+
+ineal =    2
+  this chi^2 =      1.082
+  best chi^2 =      0.658
+  global = 
+  local  =      0.065     0.839  -554.041     6.435    10.858     1.032  -144.653     0.469     0.369  -515.611     0.000    31.003     0.000
+  g area =
+  linear =      0.013     1.069
+  blines =      0.000
+
+ineal =    3
+  this chi^2 =      0.984
+  best chi^2 =      0.658
+  global = 
+  local  =      0.464     0.372  -515.600   115.042    19.191     0.205  -160.357     0.068     0.579  -548.461    82.813    90.000     1.351
+  g area =
+  linear =      1.054     0.000
+  blines =      0.000
+
+ineal =    4
+  this chi^2 =      0.667
+  best chi^2 =      0.658
+  global = 
+  local  =      0.332     0.372  -519.133   119.186    12.540     0.357  -153.918     0.475     0.372  -500.870     8.642     0.000     0.000
+  g area =
+  linear =      0.657     0.361
+  blines =      0.000
+
+ineal =    5
+  this chi^2 =      1.083
+  best chi^2 =      0.658
+  global = 
+  local  =      0.475     0.370  -515.650   173.481    75.424     0.000  -156.036     0.000     0.916  -459.162   103.889     0.000     0.019
+  g area =
+  linear =      1.067     0.003
+  blines =      0.000
+
+ineal =    6
+  this chi^2 =      0.659
+  best chi^2 =      0.658
+  global = 
+  local  =      0.469     0.378  -501.453   111.323     2.040     0.136  -155.005     0.324     0.370  -519.589   114.765    20.615     0.209
+  g area =
+  linear =      0.386     0.625
+  blines =      0.000
+
+ineal =    7
+  this chi^2 =      1.094
+  best chi^2 =      0.658
+  global = 
+  local  =      0.243     1.000  -548.805   159.179     0.000     0.017  -150.528     0.475     0.371  -515.608    14.577    90.000     0.000
+  g area =
+  linear =      0.000     1.077
+  blines =      0.000
+
+ineal =    8
+  this chi^2 =      0.661
+  best chi^2 =      0.658
+  global = 
+  local  =      0.466     0.378  -500.800    58.874    53.358     0.373  -155.891     0.328     0.370  -519.321   118.961    14.283     0.326
+  g area =
+  linear =      0.366     0.644
+  blines =      0.000
+
+ineal =    9
+  this chi^2 =      1.101
+  best chi^2 =      0.658
+  global = 
+  local  =      0.000     0.825  -565.223     0.190     0.000     0.000  -143.065     0.477     0.370  -515.534     0.003     0.000     0.000
+  g area =
+  linear =      0.002     1.085
+  blines =      0.000
+
+ineal =   10
+  this chi^2 =      0.929
+  best chi^2 =      0.658
+  global = 
+  local  =      0.001     0.793  -525.353    14.421     0.000     0.967  -163.125     0.470     0.372  -515.493   116.894    13.133     0.244
+  g area =
+  linear =      0.009     1.053
+  blines =      0.000
+ 
+                                                                             
+                                                                             
+     BiFeO3.spi                               (output to hq.po)              
+              Example param input file for Heff + efg +DSz^2 model           
+              Note: if eta .ne. 0, then use symmetry > 1  i.e. 2,3 or 4      
+     Reduced Chi squared =    0.658 for fit to data:                         
+      La0.75Y0.25FCO3.b                                                      
+     Printed at 06:07:06 on 01/17/06                                         
+        #  name          value   kon    lbnd     ubnd                        
+       101 SigmaTheta    1.000     0    0.000  500.000     Version #     -6    
+                                                           Report>Prn     1    
+       101 FWHM[mm/s]    0.321   101    0.000    3.000     Maxit Glob    99    
+       102 Shift         0.370   102    0.200    1.000     Maxit Locl 69999    
+       103 Hint [kG]  -519.676   103 -600.000 -400.000     Maxit Area    99    
+       104 Theta[deg]  117.651   104    0.000  180.000     Report Glo     1    
+       105 Phi          13.174   105    0.000   90.000     Report Loc     1    
+       106 dEq           0.272   106    0.000    1.500     N Anneal      10    
+       107 Eta           0.000     0    0.000    1.000     Perturb        0    
+       108 Al efg        0.000     0    0.000  180.000     Theor.Modl    51    
+       109 Be efg        0.000     0    0.000  180.000     Fit Method     5    
+       110 Ga efg        0.000     0    0.000  180.000                         
+       111 D          -154.769   111 -300.000   -0.100     N Sites        2    
+       112 R.Toggle      1.000     0    0.000    1.000     Symmetry       1    
+       101 Rel. Area     0.612   101                       Ntheta        10    
+                                                           Distribu.      1    
+       201 FWHM[mm/s]    0.472   201    0.000    3.000     NELStates      6    
+       202 Shift         0.378   202    0.200    1.000                         
+       203 Hint [kG]  -501.892   203 -600.000 -400.000                         
+       204 Theta[deg]  111.215   204    0.000  180.000                         
+       205 Phi        3.063e-2   205    0.000   90.000                         
+       206 dEq           0.123   206    0.000    1.500                         
+       207 Eta           0.000     0    0.000    1.000                         
+       208 Al efg        0.000     0    0.000  180.000                         
+       209 Be efg        0.000     0    0.000  180.000                         
+       210 Ga efg        0.000     0    0.000  180.000                         
+       211 D          -154.769   111   -5.000   -0.100                         
+       212 R.Toggle      1.000     0    0.000    1.000                         
+       201 Rel Area 2    0.401   201                                           
+       101 G.Area        1.000     0    0.800    1.200
+       101 Baseline      0.000   101
+ 
