@@ -55,7 +55,7 @@ Which file is behind what:
 | Folder | Record | Use in the paper |
 |---|---|---|
 | `LaFeO3_600`, `LaFeO3_800` | raw counts + folded export | fitted; raw counts used for the Poisson check |
-| `LaFeO3_1000` | folded export (the raw file was overwritten by a copy of the fold) | fitted |
+| `LaFeO3_1000` | folded export (the surviving file with the raw name holds the fold) | fitted |
 | `LaFeO3_1200` | folded export under the 1200 °C label holds the 1000 °C counts re-folded at FP 512.34 (not used); `LFO 1200.txt` is the raw 1200 °C record, folded and fitted here | raw file fitted |
 | `La0.875Y0.125FeO3`, `La0.75Y0.25FeO3` | raw counts + folded export | fitted |
 | `La…Dy…FeO3` (four) | raw counts + folded export | used only to test the noise model; the Dy series is analysed in Hossain et al. (submitted to *Physica B*), data at <https://doi.org/10.5281/zenodo.25741238> |
