@@ -1,11 +1,10 @@
 """
-simulator.py -- realistic synthetic spectra for the ML paper.
+simulator.py -- realistic synthetic spectra (section 2.4, table 2 of the paper).
 
-Priors are set from the week-1 fits of the parent and Y spectra
+Priors are set from first fits of the parent and Y spectra
 (fit_real_week1.py) and from the Dy range of the companion Physica B manuscript (mean field 50.9-51.8 T,
 field SD 0.6-1.1 T), widened. Baseline curvature from the same fits:
-c2/c0 = -0.7e-6 ... +1.1e-5 per (mm/s)^2 (the generator of Phases 1-8 used
-3e-5 ... 4e-4, i.e. 3-40x too large).
+c2/c0 = -0.7e-6 ... +1.1e-5 per (mm/s)^2.
 
 Noise:
   "fold"  : raw Poisson on 1,024 channels -> fold (the real pipeline)

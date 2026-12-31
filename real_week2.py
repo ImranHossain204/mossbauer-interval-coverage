@@ -1,6 +1,6 @@
 """
 real_week2.py -- classical analysis of the real non-Dy spectra with the
-paper's final pipeline (after the kernel fix).
+pipeline of the paper (table 5, supplementary table S11).
 
 Spectra: LaFeO3 600, 800, 1000 (archived; = archived "1200"), raw
 "LFO 1200.txt" folded here, La0.875Y0.125, La0.75Y0.25.

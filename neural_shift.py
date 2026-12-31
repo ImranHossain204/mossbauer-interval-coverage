@@ -10,7 +10,7 @@ Sets (fresh seeds; least squares = fold covariance, profiled scale, best of
   f2     : f2 ~ U(0.40, 0.60) only           (training 0.05-0.5)
   dB     : B1 - B2 ~ U(3.0, 5.0) only        (training 0.8-4.0)
   B1     : B1 ~ U(51.0, 51.6) only           (training 51.6-52.9)
-  all    : all three shifts together (as in the earlier test)
+  all    : all three shifts together
 Score s = max over (B1, B2, f2) of |net - lsq| / sqrt(sd_net^2 + se_lsq^2).
 It is not a standard-normal z (both estimates use the same data), hence the
 empirical threshold.

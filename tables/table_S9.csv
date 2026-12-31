@@ -1,0 +1,9 @@
+"absorber, estimated f2",n,B2 no correction,B2 one factor,B2 factor by f2_hat,f2 no correction,f2 one factor,f2 factor by f2_hat
+"Thin, < 0.15",91,49,83,87,57,81,88
+"Thin, 0.15-0.25",54,47,54,53,51,53,51
+"Thin, 0.25-0.35",55,53,55,54,51,55,51
+"Thin, >= 0.35",100,86,93,92,91,96,94
+"Thick, < 0.15",41,28,36,40,30,35,41
+"Thick, 0.15-0.25",38,33,37,34,37,38,38
+"Thick, 0.25-0.35",45,39,42,39,43,44,43
+"Thick, >= 0.35",76,65,70,69,69,72,70

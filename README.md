@@ -2,7 +2,7 @@
 
 Code, archived spectra and result files for
 
-> I. Hossain, M. K. Roly and A. Billah, *Interval coverage for hyperfine parameters in folded Mössbauer spectra*, manuscript submitted to *Measurement Science and Technology* (2026).
+> I. Hossain, M. K. Roly and A. Billah, *Interval coverage for hyperfine parameters in folded Mössbauer spectra*, manuscript in preparation for *Measurement Science and Technology* (2026).
 
 The study asks how often least-squares intervals for ⁵⁷Fe hyperfine parameters contain the true value when spectra are acquired as on a constant-acceleration spectrometer (Poisson counts on 1,024 raw channels, linearly folded to 512). It covers the covariance induced by folding, finite absorber thickness, weakly populated second sites, and simulator-trained neural estimates, and applies the methods to archived spectra of annealed and Y-substituted LaFeO₃.
 
@@ -12,20 +12,40 @@ Repository: <https://github.com/ImranHossain204/mossbauer-interval-coverage>
 
 | Path | What it holds |
 |---|---|
-| `fold.py`, `gls.py` | The 1,024 → 512 fold, its covariance A diag(λ) Aᵀ, AR(p)-GLS (Yule–Walker, exact innovations, BIC order) |
-| `simulator.py`, `models.py`, `forward.py` | Acquisition-pipeline simulator; distribution (D) and two-sextet (T) models, thin and thick absorber; fitting with variable projection |
-| `make_datasets.py`, `gen_calib.py` | Simulated training / validation / test sets and the separate calibration sets (seeds as in table 3 of the paper) |
-| `eval_classical.py`, `eval_profile.py`, `raw_benchmark.py`, `bic_common.py`, `verify_rerun.py` | Coverage studies (sections 3.2–3.4, 3.6) |
-| `calib_conditional.py`, `calib_factors.py`, `calib_bin_table.py` | Recalibration of second-site intervals (section 3.5, table 6) |
-| `nets.py`, `train_all.py`, `eval_neural.py`, `neural_shift.py`, `prior_shift.py`, `eval_rq1.py`, `report_rq1.py` | Neural estimators, their coverage and prior shifts (section 3.7, appendix A) |
-| `real_week2.py`, `real_thickness.py`, `real_neural.py`, `fit_real_week1.py` | Analysis of the archived spectra (section 3.8, table 7) |
-| `noise_check.py`, `provenance_check.py`, `read_real.py`, `priors.py` | Raw-count checks, provenance of the archived records, parsers |
-| `report_rq.py`, `make_figures.py`, `make_figures2.py` | Tables and figures from `results/` |
-| `smoke_test.py` | One-minute check that a checkout reproduces the paper |
+| `fold.py`, `gls.py` | The 1,024 → 512 fold, its covariance A diag(λ) Aᵀ, AR(p) generalised least squares (Yule–Walker, exact innovations, BIC order) |
+| `simulator.py`, `models.py`, `forward.py` | Simulator (ranges of table 2); field-distribution (D) and two-site (T) models, thin and thick absorber; fitting with a linearly solved background |
+| `make_datasets.py`, `gen_calib.py` | Simulated training, validation, test and calibration spectra from recorded seeds (table S1) |
+| `prior_starts.py` | Coverage, thickness and calibration fits, all from six random starts (sections 3.3–3.5) |
+| `raw_exchange.py`, `raw_benchmark.py` | Raw counts against folded spectra (section 3.2, supplementary section S2) |
+| `bic_common.py`, `eval_profile.py` | BIC with one likelihood for both models (section 3.4); profile-likelihood intervals (section 3.3) |
+| `eval_classical.py`, `report_rq.py`, `verify_rerun.py` | The fit used everywhere and fits started from the truth (sections S3, S4); fold points, count levels and new seeds (section 3.6) |
+| `noise_check.py` | Raw counts and fold noise (sections 2.2, 3.1, figure 1) |
+| `real_week2.py`, `real_profiles.py`, `fit_real_week1.py` | Measured spectra: fits, likelihood profiles, source width (section 3.7, table 5, tables S11, S12) |
+| `nets.py`, `train_all.py`, `eval_neural.py`, `neural_shift.py`, `eval_rq1.py`, `report_rq1.py`, `real_neural.py` | Neural networks and optimiser starts (supplementary sections S3, S6) |
+| `provenance_check.py`, `read_real.py`, `priors.py`, `paths.py` | Provenance of the archived records (section 2.1), parsers, paths |
+| `paper_results.py`, `make_tables.py`, `make_figures.py` | Every results table and figure of the paper and its supplement, from `results/` |
+| `smoke_test.py` | Quick check that a checkout reproduces the paper |
 | `spectra/` | Archived spectra: raw 1,024-channel counts, WMOSS folded exports (`ex.txt`) and WMOSS fit outputs, one folder per record |
 | `results/` | Result files behind every table and figure |
-| `figures/` | The paper's figures (PNG and PDF) |
-| `logs/` | Run logs of the review-round, robustness and verification runs |
+| `tables/` | Tables 3–5 and S2–S13 as CSV, and `numbers_in_text.txt` with the main numbers quoted in the text |
+| `figures/` | Figures 1–6, S1 and S2 (PDF and PNG) |
+| `logs/` | Printed output of the robustness, new-seed and network runs |
+
+Which file is behind what:
+
+| In the paper | Computed from |
+|---|---|
+| Figure 1 | `results/noise_parts.npz` |
+| Table 3, tables S2, S3 | `results/raw_exchange__*.npz`; the AR(p) and OLS columns from `results/rawbench__*.npz` |
+| Figure 2, table S4 | `results/prior_starts__*.npz` |
+| Figure 3 | `results/prior_starts__D_thick__*.npz`, `results/bic_common__*.npz`, `results/real_profiles.npy` |
+| Table 4, figure 4, tables S6–S10 | `results/prior_starts__T_*.npz` |
+| Table 5, figures 5, 6, tables S11, S12 | `results/real_week2.npy`, `results/real_profiles.npy` |
+| Table S5 | `results/rq1__*.npz` |
+| Section S4 | `results/D_*__thick__fold.npz`, `results/amax5__*.npz` |
+| Table S13, figures S1, S2 | `results/neural_shift.npz`, `results/real_neural.npy` |
+| Section 3.6 | `logs/fp512.*`, `logs/low_counts_*`, `logs/new_seeds_*` |
+| Network accuracy for the distribution model (section S6) | `logs/eval_neural_D.log` |
 
 ### Spectra
 
@@ -50,32 +70,26 @@ pip install -r requirements.txt
 python smoke_test.py
 ```
 
-`smoke_test.py` checks that the fold reproduces the archived folded spectra, that the raw counts are Poisson (dispersion 0.83–1.21, figure 1c), and that the first test spectra regenerated from their seeds match the stored truths and refit to the stored estimates. It needs no simulated data set and ends with `SMOKE TEST PASSED`.
+`smoke_test.py` checks that the fold reproduces the archived folded spectra, that the raw counts are Poisson (dispersion 0.83–1.21, figure 1(c)), that the first test spectra regenerated from their seeds match the stored truths and refit to the stored estimates, and that `tables/` agrees with `results/`. It takes a few seconds, needs no simulated data set and ends with `SMOKE TEST PASSED`.
 
 ## Reproducing the paper
 
-All scripts are run from the repository root. The result files in `results/` are those used in the paper, so tables and figures can be regenerated without the simulations (steps 5–6 for the simulated sets need the data sets of step 1).
+All scripts are run from the repository root. The files in `results/` are those behind the paper, so step 1 alone regenerates its tables and figures.
 
-1. **Simulated sets** (about 214 MB in `data/`, not tracked):
-   `python make_datasets.py` — four generators, 24,000 / 2,000 / 600 spectra each.
-   `python gen_calib.py T_calib_thin 1500` and `python gen_calib.py T_calib_thick 800` — calibration sets (fresh seeds, never used for testing).
-2. **Coverage under the correct and the wrong model** (sections 3.3–3.4):
-   `python eval_classical.py <generator> <analysis> <noise> [n]`, e.g. `python eval_classical.py D_thick thin fold 300`.
-   Generators `D_thin D_thick T_thin T_thick`; analysis `thin` or `thick`; noise `fold` or `indep`.
-   Truth-free starts: `MOSS_NOTRUTH=1 MOSS_TAG=notruth__ python eval_classical.py …`.
-   Amplitude bound: `MOSS_AMAX=5 MOSS_TAG=amax5__ python eval_classical.py D_thin thick fold 150`.
-   Profile intervals: `python eval_profile.py T_thin thin 150`.
-3. **Raw versus folded** (section 3.2): `python raw_benchmark.py Dthin 200`, `Tthin 200`, `Dthick 120`.
-4. **BIC with an identical likelihood** (section 3.4): `python bic_common.py D_thick 200`, `python bic_common.py D_thin 200`.
-5. **Recalibration** (section 3.5): fit the calibration sets with `python eval_classical.py T_calib_thin thin fold 1500` and `python eval_classical.py T_calib_thick thick fold 800`, then `python calib_conditional.py thin`, `python calib_conditional.py thick`, then `python calib_bin_table.py`.
-6. **Robustness** (section 3.6): `python verify_rerun.py <cell> [n]` (cells such as `Dthin_thin`, `Tthin_thin`, `Dthick_thick`) with `MOSS_FP=512.0` or `512.5` (fold point), or `MOSS_BMIN=5e4 MOSS_BMAX=2.5e5` (count level).
-7. **Networks** (section 3.7, appendix A; needs PyTorch): `python train_all.py`, then `python eval_neural.py`, `python neural_shift.py`, `python eval_rq1.py <generator>`, `python report_rq1.py`. Networks are written to `models_w2/`.
-8. **Archived spectra** (section 3.8, table 7): `python real_week2.py`, `python real_thickness.py`, `python real_neural.py` (needs the networks).
-9. **Tables and figures**: `python report_rq.py`, `python make_figures.py`, `python make_figures2.py`.
+1. **Tables and figures**: `python make_tables.py`, `python make_figures.py`. The figures use Times New Roman, or Liberation Serif when it is not installed.
+2. **Noise** (sections 2.2, 3.1): `python noise_check.py`; provenance of the records: `python provenance_check.py`.
+3. **Raw counts against folded spectra** (section 3.2): `python raw_benchmark.py Dthin 200`, `Dthick 120`, `Tthin 200`, then `python raw_exchange.py` with the same arguments.
+4. **Coverage, thickness and calibration** (sections 3.3–3.5): `python prior_starts.py`. The spectra are generated from their seeds, and every fit starts from six random draws.
+5. **BIC with one likelihood** (section 3.4), needs the sets of step 8: `python bic_common.py D_thick 200`, `python bic_common.py D_thin 200`.
+6. **Other fold points and count levels** (section 3.6): `python verify_rerun.py <cell> [n]` (cells `Dthin_thin`, `Dthick_thin`, `Dthick_thick`, `Tthin_thin`) with `MOSS_FP=512.0` or `512.5`, or with `MOSS_BMIN=5e4 MOSS_BMAX=2.5e5`; without them it repeats the main cells with new seeds. `MOSS_NOTRUTH=1` fits the same spectra from six random starts (logs `*_prior_starts.log`).
+7. **Measured spectra** (section 3.7): `python real_week2.py`, `python real_profiles.py`, and `python real_neural.py` (needs the networks).
+8. **Simulated sets** (about 214 MB in `data/`, not tracked): `python make_datasets.py` makes 24,000 training, 2,000 validation and 600 test spectra for each of the four generators. Steps 5, 9 and 10 read them.
+9. **Fits started from the truth, amplitude bound, profile intervals** (sections S3, S4, 3.3): `python eval_classical.py <generator> <analysis> fold [n]`, e.g. `python eval_classical.py D_thick thick fold 200`; `MOSS_AMAX=5 MOSS_TAG=amax5__ python eval_classical.py D_thin thick fold 150`; `python eval_profile.py T_thin thin 150`.
+10. **Networks** (section S6, table S5; needs PyTorch): `python train_all.py`, then `python eval_neural.py`, `python neural_shift.py`, `python eval_rq1.py <generator>`, `python report_rq1.py`. Networks are written to `models_w2/`; the trained ones are available from the corresponding author.
 
-Environment variables: `MOSS_FP` (fold point, default 512.11), `MOSS_BMIN` / `MOSS_BMAX` (baseline-count prior), `MOSS_AMAX` (upper bound on the absorption amplitude, default 0.5), `MOSS_GSRC` (source FWHM in mm s⁻¹, default 0.12), `MOSS_TAG` (prefix of the result file), `MOSS_NOTRUTH=1` (six prior-draw starts, no truth start).
+Environment variables: `MOSS_FP` (fold point, default 512.11), `MOSS_BMIN` / `MOSS_BMAX` (range of the baseline counts), `MOSS_AMAX` (upper bound on the absorption amplitude, default 0.5), `MOSS_GSRC` (source line width in mm s⁻¹, default 0.12), `MOSS_TAG` (prefix of the result file), `MOSS_NOTRUTH=1` (six random starts instead of the truth and two).
 
-The paper's runs used Python 3.13, NumPy 2.x, SciPy 1.x and Matplotlib 3.x on CPU. Fits are deterministic given the seeds; network training is not bit-reproducible across hardware.
+The paper's runs used Python 3.13, NumPy 2.x, SciPy 1.x and Matplotlib 3.x on CPU. Fits are deterministic given the seeds, up to the tolerance of the optimiser; network training is not bit-reproducible across hardware.
 
 ## Licence
 

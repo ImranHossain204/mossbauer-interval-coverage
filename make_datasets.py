@@ -1,5 +1,5 @@
 """
-make_datasets.py -- training / validation / test sets for the ML paper.
+make_datasets.py -- training / validation / test sets.
 
 Four generators: D-thin, D-thick, T-thin, T-thick (simulator.py priors),
 all with folded noise. The test set is also stored with "indep" noise

@@ -3,7 +3,7 @@ eval_neural.py -- coverage of the neural intervals (single / spread /
 deep ensemble) across the misspecification matrix:
   network trained on {thin, thick}  x  test data {thin, thick}
   x  test noise {fold, indep}, per family.
-Output: printed table + results/neural.npz
+Output: printed table + results/neural_rows.npy
 """
 import os, sys
 import numpy as np

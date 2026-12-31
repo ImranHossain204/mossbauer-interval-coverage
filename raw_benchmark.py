@@ -15,6 +15,9 @@ Five analyses of the same acquisition (matched line-shape model):
              practice) and fold covariance, known scale
   ar       : AR(p)-GLS on F, profiled scale
   ols      : OLS on F
+The paper takes the ar and ols columns from here. The other three are single runs;
+their published values come from raw_exchange.py, which also exchanges the solutions
+between the methods and adds the Poisson likelihood.
 Starts: 6 prior draws (no truth). Output: results/rawbench__<cell>.npz
 """
 import sys

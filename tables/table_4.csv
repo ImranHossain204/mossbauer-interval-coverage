@@ -1,0 +1,5 @@
+spectra by true f2,n,no correction,one factor,factor by f2_hat,width one factor (T),width factor by f2_hat (T)
+"Thin, < 0.15",85,0.529,0.871,0.871,2.52,3.82
+"Thin, all",300,0.783,0.950,0.953,1.72,1.01
+"Thick, < 0.15",45,0.667,0.778,0.822,1.65,2.35
+"Thick, all",200,0.825,0.925,0.910,1.01,0.56

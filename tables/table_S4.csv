@@ -1,0 +1,17 @@
+set,parameter,ols,ar,fold covariance
+Distribution thin,delta,0.557/0.863,0.673/0.947,0.687/0.957
+Distribution thin,B0,0.493/0.830,0.633/0.937,0.680/0.957
+Distribution thin,sB,0.543/0.860,0.677/0.937,0.693/0.937
+Distribution thin,eps,0.503/0.850,0.653/0.930,0.687/0.947
+Distribution thick,delta,0.475/0.870,0.605/0.935,0.650/0.945
+Distribution thick,B0,0.525/0.810,0.635/0.935,0.660/0.950
+Distribution thick,sB,0.620/0.890,0.730/0.965,0.760/0.970
+Distribution thick,eps,0.540/0.875,0.655/0.930,0.700/0.935
+Two-site thin,d1,0.490/0.807,0.630/0.923,0.653/0.933
+Two-site thin,B1,0.517/0.797,0.617/0.877,0.633/0.897
+Two-site thin,B2,0.407/0.710,0.487/0.770,0.480/0.783
+Two-site thin,f2,0.440/0.740,0.543/0.797,0.560/0.833
+Two-site thick,d1,0.520/0.840,0.635/0.910,0.645/0.935
+Two-site thick,B1,0.480/0.845,0.635/0.895,0.660/0.915
+Two-site thick,B2,0.440/0.745,0.585/0.815,0.595/0.825
+Two-site thick,f2,0.480/0.785,0.605/0.880,0.630/0.895

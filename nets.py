@@ -10,8 +10,7 @@ the MSE warm-up, validation NLL +0.21 vs -0.76).
 Five members per generator give three neural uncertainty estimates:
 
   single  : member 0, its own predicted sigma (aleatoric only)
-  spread  : mean and SD of the five member means (what Phase 8 called
-            "ensemble"; epistemic only)
+  spread  : mean and SD of the five member means (epistemic only)
   deep    : Lakshminarayanan et al. deep ensemble, mixture of the five
             Gaussians: var = mean(sigma^2) + var(means)
 

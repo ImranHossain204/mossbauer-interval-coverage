@@ -4,7 +4,7 @@ gls.py -- correlated-noise likelihoods for folded Mossbauer spectra.
 Three noise descriptions, used both for fitting and for the
 misspecification matrix of the ML paper:
 
-  "ols"  : independent, equal-variance errors (what Phases 5-8 assumed)
+  "ols"  : independent, equal-variance errors
   "ar"   : stationary AR(p), Yule-Walker coefficients, order 0..20 chosen by
            exact profiled-likelihood BIC, exact innovations factorisation
            (Toeplitz Cholesky, includes the stationary initial state).

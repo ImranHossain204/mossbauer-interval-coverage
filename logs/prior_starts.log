@@ -1,0 +1,7 @@
+T_thin__thick 200 233 s
+T_thick__thin 300 39 s
+D_thin__thin__indep 300 51 s
+T_thin__thin__indep 300 43 s
+T_thick__thick__indep 200 105 s
+D_thin__thick 200 1849 s
+D_thick__thick__indep 200 623 s

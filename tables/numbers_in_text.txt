@@ -1,0 +1,67 @@
+SECTION 3.1
+  lag-1 correlation of 200 simulated folds: 0.451 +- 0.033 (expected 0.454)
+  AR orders chosen for them (order: folds): 2: 21, 3: 89, 4: 75, 5: 13, 6: 2
+  lag-1 correlation of residuals, six measured spectra: 0.51-0.64
+  800 C: lag-1 0.64 raw, 0.25 after the fold covariance, 0.01 after AR(5)
+  reduced chi2 with the fold covariance, measured spectra: 1.11-1.52
+  dispersion index of the nine raw files: 0.83-1.21; 95 % of simulated records 0.76-1.25
+SECTION 3.3
+  median SE of B0, distribution thin: OLS 0.0143 T, fold 0.0195 T
+  median ratio of the two within a spectrum: 1.36
+  the same over all sets and parameters: 1.30-1.37
+  OLS on independent noise, distribution model: 66.7-75.5 / 93.7-96.7 %
+  OLS on independent noise, two sites, delta1 and B1: 63.0-68.0 / 90.0-94.5 %
+  OLS on independent noise, B2: thin 57.7/79.0 %, thick 59.0/87.0 %
+  OLS on independent noise, f2: thin 61.3/87.7 %, thick 60.5/91.0 %
+  B2, two-site thin: median |error| 0.11 T, median SE 0.12 T, RMSE 0.93 T, errors above 2 T in 9 spectra
+  B2 68 % coverage: f2 < 0.2 30 % (120 spectra), f2 > 0.35 62 %
+  150 thin spectra, B1: profile 64.0/93.3 %, standard error 62.7/92.7 %
+  150 thin spectra, B2: profile 50.0/84.7 %, standard error 50.7/80.0 %
+  150 thin spectra, f2: profile 53.3/93.3 %, standard error 55.3/86.0 %
+SECTION 3.4
+  sigma_B error of the thin model, t 0.5-2: +0.072 +- 0.007 T (71 spectra)
+  sigma_B error of the thin model, t 2-4: +0.165 +- 0.008 T (99 spectra)
+  sigma_B error of the thin model, t 4-7: +0.290 +- 0.009 T (130 spectra)
+  all: mean +0.197 T, largest 0.63 T, median SE 0.044 T; coverage by method 7.0/15.3 %, 8.3/22.3 %, 9.3/25.0 %
+  B0 of the thin model: bias +0.002 T, coverage 63.3/95.0 %
+  thick model on thick spectra: sigma_B bias -0.000 T, coverage 76.0/97.0 %
+  thin spectra (200): sigma_B RMSE 0.064 T thin model, 0.087 T thick model; thick model bias -0.036 T, coverage 81.5/97.0 %
+  BIC prefers the thick model for 97 of 200 thick spectra, by more than 6 for 64, and for 0 of 200 thin spectra
+  by t (0.5-2, 2-4, 4-7): 6 of 48, 32 of 67, 59 of 85
+  baseline below / above 8e5 counts: 19 of 85 / 78 of 115
+  two sites, thin spectra (200), thin / thick model: B1 RMSE 0.172/0.165, median |error| 0.020/0.019, 95 % coverage 91.0/90.5 %
+  two sites, thin spectra (200), thin / thick model: B2 RMSE 0.995/1.099, median |error| 0.125/0.134, 95 % coverage 78.0/82.0 %
+  two sites, thin spectra (200), thin / thick model: f2 RMSE 0.124/0.127, median |error| 0.028/0.025, 95 % coverage 86.5/87.0 %
+  two sites, thick spectra, thin model: B1 bias +0.031 T, f2 bias +0.027, 95 % coverage d1 94 %, B1 73 %, B2 76 %, f2 69 %
+  LaFeO3_800: t = 2.40, 95 % range 1.48-3.20, sigma_B along it 0.20-0.32 T, thin model delta chi2 20.4
+  La0.75Y0.25FeO3: t = 5.48, 95 % range < 0.05-8.88, sigma_B along it 0.61-1.07 T, thin model delta chi2 3.5
+SECTION 3.5
+  thin: calibration spectra per bin [373, 273, 325, 529]; bootstrap 95 % of the B2 factor, lowest bin 5.3-9.2, highest bin 1.3-5.5
+     95 % coverage none/one/binned: B2 0.783/0.950/0.953, f2 0.833/0.950/0.947
+     width of the binned interval of B2 against one factor: median -41 %, mean -5 %; spectra gained 4, lost 3
+  thick: calibration spectra per bin [178, 154, 186, 282]; bootstrap 95 % of the B2 factor, lowest bin 3.0-5.1, highest bin 1.2-3.2
+     95 % coverage none/one/binned: B2 0.825/0.925/0.910, f2 0.895/0.945/0.960
+     width of the binned interval of B2 against one factor: median -44 %, mean -10 %; spectra gained 4, lost 7
+SECTION 3.7
+  B0 thick minus thin: 0.0005-0.0052 T
+  800 C, two sites, thin model: B1 52.7 T, B2 52.0 T, f2 0.60 +- 0.11
+  800 C, two sites, thick model: B1 52.6 T, B2 52.1 T, f2 0.59 +- 0.16
+  summed delta chi2 by source width: 0.097: 0.0, 0.1: 0.2, 0.11: 0.8, 0.12: 1.5, 0.13: 2.2, 0.14: 2.9, 0.15: 3.8, 0.17: 10.0, 0.2: 59.7, 0.25: 339.3
+  source width at 3.84: 0.150 mm/s, leaving one spectrum out 0.150-0.154
+  change of sigma_B from its value at 0.12 mm/s: at most 0.012 T for 0.097-0.15, 0.004 T for 0.11-0.13
+SUPPLEMENT S3 AND S4
+  D_thin__thin: started from the truth, same estimates in 100 % of the spectra, coverage changes by at most 0.000
+  D_thick__thick: started from the truth, same estimates in 100 % of the spectra, coverage changes by at most 0.000
+  T_thin__thin: started from the truth, same estimates in 93 % of the spectra, coverage changes by at most 0.013
+  T_thick__thick: started from the truth, same estimates in 98 % of the spectra, coverage changes by at most 0.010
+  D_thin__thick: a at its bound 0.5 in 58.0 %, median t 0.43; with a <= 5 median t 0.05, median |change of sigma_B| 0.007 T, within 0.01 T in 59 %, bias -0.030 T, coverage 86.0/96.7 % (bound 0.5: 84.0/96.7 %)
+  D_thick__thick: a at its bound 0.5 in 10.0 %, median t 3.18; with a <= 5 median t 3.18, median |change of sigma_B| 0.000 T, within 0.01 T in 94 %, bias +0.003 T, coverage 76.7/96.0 % (bound 0.5: 76.7/96.0 %)
+SUPPLEMENT S6
+  inprior: RMSE network / least squares B1 0.043/0.249, B2 0.304/0.766, f2 0.044/0.118; 68 % coverage network / least squares B1 82.0/56.0, B2 78.0/48.0, f2 71.3/53.3; flagged 7.0 %
+  f2: RMSE network / least squares B1 0.060/0.078, B2 0.133/0.118, f2 0.064/0.067; 68 % coverage network / least squares B1 76.0/60.5, B2 78.5/64.0, f2 43.5/71.5; flagged 8.0 %
+  dB: RMSE network / least squares B1 0.030/0.022, B2 0.548/0.326, f2 0.025/0.031; 68 % coverage network / least squares B1 90.5/62.5, B2 56.5/69.5, f2 77.5/72.5; flagged 14.0 %
+  B1: RMSE network / least squares B1 0.249/0.045, B2 0.437/0.530, f2 0.083/0.076; 68 % coverage network / least squares B1 24.0/60.5, B2 65.5/54.5, f2 58.5/60.0; flagged 57.5 %
+  all: RMSE network / least squares B1 0.276/0.026, B2 0.909/0.052, f2 0.095/0.018; 68 % coverage network / least squares B1 16.0/68.0, B2 31.5/72.5, f2 30.5/66.5; flagged 76.5 %
+  threshold 2.08; RMSE of B2 inside the range 2.58 T when flagged, 0.36 T otherwise; SD of the true values 0.392, 1.034, 0.125
+  measured spectra, model D: largest difference in combined SD LaFeO3_600 D_thin 0.5, LaFeO3_800 D_thin 0.9, LaFeO3_1000 D_thin 0.5, La0.875Y0.125FeO3 D_thin 0.4, La0.75Y0.25FeO3 D_thin 0.3, LFO1200_raw D_thin 0.6, LaFeO3_600 D_thick 0.4, LaFeO3_800 D_thick 0.8, LaFeO3_1000 D_thick 0.5, La0.875Y0.125FeO3 D_thick 0.2, La0.75Y0.25FeO3 D_thick 0.2, LFO1200_raw D_thick 0.5
+  measured spectra, model T: largest difference in combined SD LaFeO3_600 T_thin 1.2, LaFeO3_800 T_thin 3.6, LaFeO3_1000 T_thin 1.5, La0.875Y0.125FeO3 T_thin 0.9, La0.75Y0.25FeO3 T_thin 0.7, LFO1200_raw T_thin 2.2, LaFeO3_600 T_thick 0.5, LaFeO3_800 T_thick 3.6, LaFeO3_1000 T_thick 0.9, La0.875Y0.125FeO3 T_thick 0.7, La0.75Y0.25FeO3 T_thick 0.6, LFO1200_raw T_thick 2.4

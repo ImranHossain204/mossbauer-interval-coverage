@@ -6,7 +6,11 @@ Usage: python3 verify_rerun.py <cell> [n]
   cell: Dthin_thin | Dthick_thin | Dthick_thick | Tthin_thin
 Prints coverage (68/95), bias for each target and method, plus the
 thin-vs-thick dBIC detection rate when run for Dthick_thick (it fits both).
+MOSS_NOTRUTH=1 fits the same spectra from six prior draws instead of the truth
+and two draws. That makes no difference for the distribution model (see
+tables/numbers_in_text.txt), so it is needed for the two-site cell only.
 """
+import os
 import sys
 import numpy as np
 import simulator as S
@@ -20,12 +24,19 @@ gen, ana = cell.split("_")
 fam, gthick, athick = gen[0], gen.endswith("thick"), ana == "thick"
 rng = np.random.default_rng(int.from_bytes(cell.encode(), "little") % (2 ** 32) + 7)
 methods = ["ols", "ar", "fold_known", "fold_prof"]
+notruth = os.environ.get("MOSS_NOTRUTH") == "1"
+rng_starts = np.random.default_rng([777, n])
 E = {m: [] for m in methods}; SE = {m: [] for m in methods}; T = []; dbic = []
 for i in range(n):
     tr = S.draw(rng, fam, gthick)
     y = S.simulate(rng, tr)
     q = S.target(tr); T.append(q)
-    o, ex = analyse(y, tr["B"], q, fam, gthick, athick, rng)
+    if notruth:
+        for _ in range(2):                   # keeps the spectra of the default mode
+            S.draw(rng, fam, athick)
+        o, ex = analyse(y, tr["B"], q, fam, gthick, athick, rng_starts, use_truth=False, n_random=6)
+    else:
+        o, ex = analyse(y, tr["B"], q, fam, gthick, athick, rng)
     for m in methods:
         a, b = canon(fam, o[m][0], o[m][1]); E[m].append(a); SE[m].append(b)
     if cell == "Dthick_thick":

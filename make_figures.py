@@ -1,263 +1,315 @@
 """
-make_figures.py -- paper figures (static, journal style) from results/.
-Palette: validated categorical slots 1-3 (blue, orange, aqua) for the
-three noise models / estimators; gray for references.
+make_figures.py -- all figures of the paper and its supplement, from results/ and
+spectra/. Black, grey and one red; marker shape and line dash carry the same
+information as colour. Drawn at the printed width (15 cm) in Times type.
+
+Usage: python make_figures.py
+Output: figures/figure_1 ... figure_6, figure_S1, figure_S2 (PDF and PNG)
 """
 import os
-import numpy as np
 import matplotlib
 matplotlib.use("Agg")
+import numpy as np
 import matplotlib.pyplot as plt
+from matplotlib.patches import ConnectionPatch
 
-import models as M
-import gls
 import fold as FD
-from fit_real_week1 import load
-from report_rq import TARGETS
+import paper_results as T
 
-BLUE, ORANGE, AQUA, GRAY, INK, INK2 = "#2a78d6", "#eb6834", "#1baf7a", "#8a8985", "#0b0b0b", "#52514e"
-plt.rcParams.update({"font.size": 8, "axes.edgecolor": INK2, "axes.labelcolor": INK,
-                     "xtick.color": INK2, "ytick.color": INK2, "axes.spines.top": False,
-                     "axes.spines.right": False, "axes.linewidth": 0.6,
-                     "legend.frameon": False, "savefig.dpi": 300, "font.family": "DejaVu Sans"})
-os.makedirs("figs", exist_ok=True)
+K, R, G, LG, BAND = "#000000", "#C00D1E", "#7A7A7A", "#B5B5B5", "#E8E8E8"
+W = 5.7   # saved width stays within 15 cm, the journal's double-column width
 
 
-def save(fig, name):
-    fig.savefig("figures/%s.png" % name, bbox_inches="tight")
-    fig.savefig("figures/%s.pdf" % name, bbox_inches="tight")
-    plt.close(fig)
+def style():
+    plt.rcParams.update({
+        "font.family": "serif", "font.serif": ["Times New Roman", "Liberation Serif", "STIXGeneral"], "mathtext.fontset": "stix",
+        "font.size": 8.5, "axes.labelsize": 9, "axes.titlesize": 9, "legend.fontsize": 8,
+        "xtick.labelsize": 8, "ytick.labelsize": 8, "axes.titlelocation": "right",
+        "axes.titleweight": "normal", "axes.linewidth": 0.8, "axes.edgecolor": K,
+        "text.color": K, "axes.labelcolor": K, "xtick.color": K, "ytick.color": K,
+        "xtick.direction": "in", "ytick.direction": "in", "xtick.top": True, "ytick.right": True,
+        "xtick.major.size": 3.5, "ytick.major.size": 3.5, "axes.spines.top": True,
+        "axes.spines.right": True, "legend.frameon": False, "legend.handlelength": 1.8,
+        "axes.unicode_minus": True, "savefig.dpi": 600, "savefig.bbox": "tight", "pdf.fonttype": 42})
 
 
-# ------------------------------------------------------------ Fig 1 noise
-def dispersion_low_gradient():
-    """Mirror-half dispersion index in the lowest-gradient quarter of channels
-    (as in noise_check.py / README)."""
-    from noise_check import RAW
-    from scipy.ndimage import uniform_filter1d
-    lab = {"LaFeO3_600": "LaFeO$_3$ 600", "LaFeO3_800": "LaFeO$_3$ 800", "Dy0.125": "Dy 0.125",
-           "Dy0.25": "Dy 0.25", "Dy0.375": "Dy 0.375", "Dy0.5": "Dy 0.5",
-           "Y0.125": "Y 0.125", "Y0.25": "Y 0.25"}
-    out = {}
-    for k, (p, fp) in RAW.items():
-        raw = np.loadtxt(p); c = fp - 1
-        i = np.arange(4, 508); x = 2 * c - i
-        j = np.floor(x).astype(int); w = x - j
-        a = raw[i]; lin = (1 - w) * raw[j] + w * raw[j + 1]
-        d = a - lin; t = np.linspace(-1, 1, len(d)); d = d - np.polyval(np.polyfit(t, d, 3), t)
-        ev = 0.5 * (a + lin) * (1 + (1 - w) ** 2 + w ** 2)
-        g = np.abs(np.gradient(uniform_filter1d(raw, 7)))[i] / np.sqrt(ev)
-        m = g <= np.quantile(g, 0.25)
-        out[lab[k]] = np.mean((d ** 2 / ev)[m])
+def letter(ax, s, x=0.0, y=1.03):
+    ax.text(x, y, "(%s)" % s, transform=ax.transAxes, fontsize=10, fontweight="bold", ha="left", va="bottom")
+
+
+def wilson(k, n, z=1.0):
+    k, n = np.asarray(k, float), np.asarray(n, float)
+    p = k / n; d = 1 + z * z / n; m = (p + z * z / (2 * n)) / d
+    h = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return p, np.clip(np.vstack([p - (m - h), (m + h) - p]), 0, None)
+
+
+def spectra(cur, zoom):
+    """cur: list of (label, v, y, thin curve, thick curve, sd of one channel, sB thin, sB thick, fine v, fine thin, fine thick); zoom: velocity window of the inset."""
+    fig = plt.figure(figsize=(W, 4.7))
+    gs = fig.add_gridspec(3, 2, height_ratios=[4.2, 1, 1], hspace=0, wspace=0.17, left=.09, right=.99, top=.90, bottom=.10)
+    for k, (lab, v, y, f0, f1, sd, s0, s1, vf, g0, g1) in enumerate(cur):
+        ax = fig.add_subplot(gs[0, k]); r1 = fig.add_subplot(gs[1, k], sharex=ax); r2 = fig.add_subplot(gs[2, k], sharex=ax)
+        lo, hi = y.min(), y.max(); H = hi - lo
+        ax.set_ylim(lo - 1.02 * H, hi + .05 * H); ax.set_xlim(-10.6, 10.6)
+        zi = ax.inset_axes([.33, .10, .50, .37])
+        for a, ms, w1, w0 in ((ax, 2.4, 1.4, .9), (zi, 3.4, 1.6, 1.3)):
+            a.plot(v, y, "o", ms=ms, mfc="none", mec=G, mew=.6, label="Measured")
+            a.plot(vf, g1, color=R, lw=w1, label="Thick absorber")
+            a.plot(vf, g0, color=K, lw=w0, ls=(0, (4, 2)), label="Thin absorber")
+        a, b = zoom[k]; m = (v > a) & (v < b); mf = (vf > a) & (vf < b)
+        q0, q1 = min(y[m].min(), g0[mf].min(), g1[mf].min()), max(y[m].max(), g0[mf].max()); zi.set_xlim(a, b); zi.set_ylim(q0 - .06 * (q1 - q0), q1 + .08 * (q1 - q0))
+        zi.tick_params(labelsize=8, length=2.5); zi.locator_params(axis="both", nbins=4); ax.add_patch(plt.Rectangle((a, zi.get_ylim()[0]), b - a, np.diff(zi.get_ylim())[0], fill=False, ec=G, lw=.7, zorder=5))
+        for xd, xf in ((a, 0), (b, 1)):
+            ax.add_artist(ConnectionPatch((xd, zi.get_ylim()[0]), (xf, 1), "data", "axes fraction", axesA=ax, axesB=zi, color=G, lw=.7))
+        ax.set_yticks([t for t in np.arange(-4, .6, .5) if lo - .04 * H <= t <= hi])
+        ax.set_title(lab); letter(ax, "ab"[k]); ax.tick_params(labelbottom=False)
+        for rr, f, col, nm in ((r1, f0, K, "Thin"), (r2, f1, R, "Thick")):
+            rr.axhspan(-2, 2, color=BAND, lw=0); rr.axhline(0, color=G, lw=.6)
+            rr.plot(v, (y - f) / sd, color=col, lw=.7); rr.set_ylim(-7, 7); rr.set_yticks([-4, 0, 4])
+            if k == 0:
+                rr.set_ylabel(nm)
+        r1.tick_params(labelbottom=False); r2.set_xlabel("Velocity (mm s$^{-1}$)")
+        if k == 0:
+            ax.set_ylabel("Absorption (%)"); h, l = ax.get_legend_handles_labels(); fig.legend(h, l, loc="upper center", bbox_to_anchor=(.54, 1.01), ncols=3)
+    return fig
+
+
+def noise(d):
+    fig, ax = plt.subplots(2, 2, figsize=(W, 5.0), gridspec_kw=dict(wspace=.26, hspace=.36, left=.08, right=.99, top=.96, bottom=.09)); ax = ax.ravel()
+    L = np.arange(7); a = d["acf_sim"]
+    ax[0].axhline(0, color=LG, lw=.6)
+    ax[0].fill_between(L, *np.percentile(a, [2.5, 97.5], axis=0), color=LG, lw=0, label="Simulated, 95 % of draws")
+    for i, s in enumerate(d["acf_real"]):
+        if i != 1:
+            ax[0].plot(L, s, color=K, lw=.7, marker="o", ms=2.2, label="Five measured" if i == 0 else None)
+    ax[0].plot(L, d["acf_real"][1], color=R, lw=1.2, marker="s", ms=3.5, label="Measured, 800 °C")
+    ax[0].plot(L, np.r_[1, .454, np.zeros(5)], ls="none", marker="_", ms=13, mew=1.6, color=K, label="Theory")
+    ax[0].set(xlabel="Lag (channels)", ylabel="Autocorrelation", ylim=(-.2, 1.08)); ax[0].legend(loc="upper right", handlelength=1.6)
+    n = np.bincount(d["orders"], minlength=8)[:8]
+    ax[1].bar(np.arange(8), n, .62, color=LG, ec=K, lw=.8)
+    x = np.array([4, 5, 3, 3]); lab = ["0.125", "0.25", "0.375", "0.50"]; seen = {}
+    for xx, l in zip(x, lab):
+        seen.setdefault(xx, []).append(l)
+    for xx, l in seen.items():
+        ax[1].plot(xx, n[xx] + 5, "v", color=R, ms=5); ax[1].text(xx, n[xx] + 9, ",\n".join(l), ha="center", va="bottom", color=R, fontsize=8, linespacing=1.0)
+    ax[1].set(xlabel="Autoregressive order chosen by BIC", ylabel="Simulated folds (of 200)", ylim=(0, 124), xlim=(-.6, 7.6)); ax[1].set_xticks(range(8)); ax[1].set_yticks([0, 25, 50, 75, 100])
+    nm, v = list(d["names_disp"]), d["disp"]
+    lo, hi = np.percentile(d["sim"], [2.5, 97.5])
+    ax[2].axvspan(lo, hi, color=BAND, lw=0); ax[2].axvline(1, color=G, lw=.8, ls=(0, (4, 2)))
+    ax[2].plot(v, np.arange(9)[::-1], "o", color=K, ms=4.5); ax[2].set_yticks(np.arange(9)[::-1], nm); ax[2].set_ylim(-.7, 8.7)
+    ax[2].set(xlabel="Scatter relative to Poisson counting", xlim=(.6, 1.4))
+    ax[2].tick_params(axis="y", length=0)
+    b = 1.96 / np.sqrt(512); ax[3].axhspan(-b, b, color=BAND, lw=0); ax[3].axhline(0, color=LG, lw=.6)
+    for s, c, m, ls, l in zip(d["d3"], (G, K, R), ("^", "s", "o"), (":", "--", "-"), ("Raw residuals", "Fold covariance removed", "AR(5) removed")):
+        ax[3].plot(L, s, color=c, marker=m, ms=4, lw=1, ls=ls, label=l)
+    ax[3].set(xlabel="Lag (channels)", ylabel="Autocorrelation", ylim=(-.2, 1.08)); ax[3].legend(loc="upper right", title="LaFeO$_3$, 800 °C", alignment="left")
+    for i, s in enumerate("abcd"):
+        letter(ax[i], s)
+    return fig
+
+
+def coverage(cells):
+    """cells: list of (title, [names], {method: (k68, k95)}, n)."""
+    w = [len(c[1]) for c in cells]
+    fig, ax = plt.subplots(2, len(cells), figsize=(W, 3.9), sharex="col", sharey="row", gridspec_kw=dict(width_ratios=w, wspace=0.04, hspace=0.07, left=.09, right=.995, top=.92, bottom=.08))
+    M = (("ols", "Ordinary least squares", "^", G, "white"), ("ar", "AR($p$) covariance", "s", K, "white"), ("fold_prof", "Fold covariance", "o", R, R))
+    for j, (ti, nm, dat, n) in enumerate(cells):
+        x = np.arange(len(nm))
+        for i, (nom, yl) in enumerate(((.683, (.36, .82)), (.95, (.66, 1.02)))):
+            a = ax[i, j]; h = np.sqrt(nom * (1 - nom) / n)
+            a.axhspan(nom - 1.96 * h, nom + 1.96 * h, color=BAND, lw=0); a.axhline(nom, color=G, lw=.8, ls=(0, (4, 2)))
+            for q, (m, l, mk, c, f) in enumerate(M):
+                p, e = wilson(dat[m][i], n)
+                a.errorbar(x + (q - 1) * .24, p, yerr=e, fmt=mk, ms=4.3, color=c, mfc=f, mew=1, lw=.9, label=l)
+            a.set_ylim(*yl); a.set_xlim(-.6, len(nm) - .4); a.set_xticks(x, nm); a.tick_params(axis="x", length=0)
+        ax[0, j].set_title(ti, loc="center"); letter(ax[0, j], "abcd"[j], x=0, y=1.12)
+    ax[0, 0].set_ylabel("Coverage of the\n68.3 % interval"); ax[1, 0].set_ylabel("Coverage of the\n95 % interval")
+    h, l = ax[0, 0].get_legend_handles_labels(); fig.legend(h, l, loc="upper center", bbox_to_anchor=(.5, .035), ncols=3)
+    return fig
+
+
+def network(s, sd):
+    P = ((1, "$B_1$"), (5, "$B_2$"), (8, "$f_2$"))
+    sets = ("inprior", "f2", "dB", "B1", "all"); labs = ("None", "$f_2$", "$ΔB$", "$B_1$", "All three")
+    fig, ax = plt.subplots(1, 4, figsize=(W, 2.5), gridspec_kw=dict(wspace=.08, width_ratios=[1.05, 1, 1, 1], left=.04, right=.92)); y = np.arange(3)[::-1]
+    Y = s["inprior_Y"]
+    for k, (src, key, l, mk, c, f) in enumerate((("n", "inprior_mu", "Network", "o", R, R), ("b", "box_est", "Least squares, bounded", "D", K, "white"), ("l", "inprior_est", "Least squares", "s", K, K))):
+        e = [np.sqrt(np.mean((s[key][:, j] - Y[:, j]) ** 2)) / sd[i] for i, (j, _) in enumerate(P)]
+        ax[0].plot(e, y + (1 - k) * .22, mk, ms=4.5, color=c, mfc=f, mew=1, label=l)
+    ax[0].set_yticks(y, [p[1] for p in P]); ax[0].set_ylim(-.6, 2.6); ax[0].tick_params(axis="y", length=0); ax[0].set(xlabel="RMSE / prior s.d.", xlim=(0, None))
+    for k, (j, nm) in enumerate(P):
+        a = ax[k + 1]; x = np.arange(5); a.axhline(.683, color=G, lw=.8, ls=(0, (4, 2)))
+        for q, (e, u, l, mk, c) in enumerate((("mu", "sd", "network", "o", R), ("est", "se", "least squares", "s", K))):
+            n = [len(s[t + "_Y"]) for t in sets]
+            h = [np.sum(np.abs(s["%s_%s" % (t, e)][:, j] - s[t + "_Y"][:, j]) < s["%s_%s" % (t, u)][:, j]) for t in sets]
+            p, er = wilson(h, n); a.errorbar(x + (q - .5) * .26, p, yerr=er, fmt=mk, ms=4.3, color=c, lw=.9)
+        a.axvline(.5, color=LG, lw=.6); a.set_ylim(0, 1); a.set_xlim(-.5, 4.5); a.set_xticks(x, labs, rotation=40, ha="right", rotation_mode="anchor"); a.set_title(nm)
+        a.tick_params(axis="x", length=0)
+        a.tick_params(labelleft=False, labelright=(k == 2))
+    ax[3].yaxis.set_label_position("right"); ax[3].set_ylabel("Coverage of the 68.3 % interval"); ax[2].set_xlabel("Quantity moved outside the training range")
+    for i, t in enumerate("abcd"):
+        letter(ax[i], t)
+    h, l = ax[0].get_legend_handles_labels(); fig.legend(h, l, loc="upper center", bbox_to_anchor=(.48, -.13), ncols=3)
+    return fig
+
+
+def thickness(t, e_thin, e_thick, det, prof):
+    """det: list of (label, [(k, n) per t bin]); prof: list of (label, t, dchi2, sB)."""
+    fig, ax = plt.subplots(2, 2, figsize=(W, 5.0), gridspec_kw=dict(wspace=.22, hspace=.36, left=.08, right=.99, top=.96, bottom=.09)); ax = ax.ravel()
+    ed = np.array([.5, 1.5, 2.5, 3.5, 4.5, 5.5, 7.]); mid = .5 * (ed[1:] + ed[:-1]); mean = lambda e: [e[(t >= a) & (t < b)].mean() for a, b in zip(ed[:-1], ed[1:])]
+    ax[0].axhline(0, color=G, lw=.6)
+    ax[0].plot(t, e_thin, "o", ms=2.6, mfc="none", mec=G, mew=.6, label="Analysed as thin"); ax[0].plot(t, e_thick, "o", ms=2.0, color="#E39AA0", mew=0, label="Analysed as thick")
+    ax[0].plot(mid, mean(e_thin), "s-", color=K, ms=4, lw=1.3, label="Thin, bin mean"); ax[0].plot(mid, mean(e_thick), "o-", color=R, ms=4, lw=1.3, label="Thick, bin mean")
+    ax[0].set(xlabel="True thickness $t$", ylabel="Error in $σ_B$ (T)", ylim=(-.42, 1.12)); ax[0].set_yticks([-.25, 0, .25, .5]); ax[0].legend(loc="upper left", ncols=2, columnspacing=1, handletextpad=.4)
+    for q, (l, kn) in enumerate(det):
+        k, n = np.array(kn).T; p, er = wilson(k, n); x = np.arange(3) + (q - .5) * .3; c, mk = ((K, "s"), (R, "o"))[q]
+        ax[1].errorbar(x, p, yerr=er, fmt=mk, color=c, ms=4.8, lw=1, label=l)
+        for xx, pp, eu, kk, nn in zip(x, p, er[1], k, n):
+            ax[1].text(xx, pp + eu + .025, "%d/%d" % (kk, nn), ha="center", va="bottom", fontsize=8, color=c)
+    ax[1].set_xticks(range(3), ["0.5–2", "2–4", "4–7"]); ax[1].tick_params(axis="x", length=0)
+    ax[1].set(xlabel="True thickness $t$", ylabel="Fraction where BIC prefers thick", ylim=(0, 1.38), xlim=(-.55, 2.55)); ax[1].set_yticks([0, .2, .4, .6, .8, 1]); ax[1].legend(loc="upper left")
+    for (l, x, d, s), c, ls, mk in zip(prof, (R, K), ("-", "--"), ("o", "s")):
+        m = d <= 3.84; b = np.argmin(d)
+        ax[2].plot(x, d, color=c, ls=ls, lw=1.3, label=l)
+        ax[3].plot(x[m], s[m], color=c, ls=ls, lw=1.3, marker=mk, markevery=[int(b - np.argmax(m))], ms=5.5, label=l)
+    for lev, l in ((1, "68.3 %"), (3.84, "95 %")):
+        ax[2].axhline(lev, color=G, lw=.7, ls=":"); ax[2].text(5.6, lev + .2, l, ha="center", va="bottom", fontsize=8)
+    ax[2].set(xlabel="Fixed thickness $t$", ylabel="$Δχ^2$ above the best fit", ylim=(0, 22), xlim=(0, 10)); ax[2].legend(loc="upper right")
+    ax[3].set(xlabel="Fixed thickness $t$", ylabel="Fitted $σ_B$ (T)", xlim=(0, 10), ylim=(0, 1.3)); ax[3].legend(loc="upper right")
+    for i, s in enumerate("abcd"):
+        letter(ax[i], s)
+    return fig
+
+
+def calibration(D):
+    """D[abs][par] = dict(kind -> hits per true bin), n, widths per true bin {kind: medians}."""
+    xl = ["0.05–0.15", "0.15–0.25", "0.25–0.35", "0.35–0.50"]
+    fig = plt.figure(figsize=(W, 4.6)); x = np.arange(4)
+    gs = fig.add_gridspec(2, 5, width_ratios=[1, .20, 1, .42, 1], wspace=0, hspace=.24, left=.09, right=.995, top=.95, bottom=.12)
+    ax = np.array([[fig.add_subplot(gs[i, 2 * j]) for j in range(3)] for i in range(2)])
+    S = (("none", "No correction", "^", G, "white"), ("global", "One factor", "s", K, "white"), ("binned", "Factor by estimated $f_2$", "o", R, R))
+    for i, ab in enumerate(("thin", "thick")):
+        d = D[ab]
+        for j, (p, nm) in enumerate((("B2", "$B_2$"), ("f2", "$f_2$"))):
+            a = ax[i, j]; a.axhline(.95, color=G, lw=.8, ls=(0, (4, 2)))
+            for q, (k, l, mk, c, f) in enumerate(S):
+                y, e = wilson(d[p][k], d["n"]); a.errorbar(x + (q - 1) * .22, y, yerr=e, fmt=mk, ms=4.3, color=c, mfc=f, mew=1, lw=.9, label=l)
+            a.set(ylim=(.42, 1.04), xlim=(-.5, 3.5)); a.set_title("%s absorber, %s" % (ab.capitalize(), nm))
+            if j == 0:
+                a.set_ylabel("Coverage of the\n95 % interval")
+        a = ax[i, 2]
+        for q, (k, l, mk, c, f) in enumerate(S[1:]):
+            a.plot(x + (q - .5) * .22, d["width"][k], mk, ms=4.8, color=c, mfc=f, mew=1)
+        a.set(ylabel="Median width of the\n95 % interval of $B_2$ (T)", ylim=(0, None)); a.set_title("%s absorber, $B_2$" % ab.capitalize())
+        for j in range(3):
+            letter(ax[i, j], "abcdef"[3 * i + j]); ax[i, j].tick_params(axis="x", length=0); ax[i, j].set_xticks(x, [""] * 4) if i == 0 else None
+    for j in range(3):
+        ax[1, j].set_xticks(x, xl, rotation=30, ha="right", rotation_mode="anchor")
+    ax[1, 1].set_xlabel("True weight of the second site, $f_2$")
+    h, l = ax[0, 0].get_legend_handles_labels(); fig.legend(h, l, loc="upper center", bbox_to_anchor=(.5, -.03), ncols=3)
+    return fig
+
+
+def real(rows, net=True):
+    """rows: list of (label, sB thin, se, sB thick, (lo, hi) from the profile, network thin, sd, network thick, sd, dBIC)."""
+    fig, ax = plt.subplots(figsize=(W - .75, 2.9 if net else 2.3)); n = len(rows); y = np.arange(n)[::-1]
+    for i, (l, s0, e0, s1, ci, m0, d0, m1, d1, bic) in enumerate(rows):
+        if i % 2:
+            ax.axhspan(y[i] - .5, y[i] + .5, color="#F3F3F3", lw=0)
+        o = (.28, .10, -.10, -.28) if net else (.15, 0, -.15, 0)
+        ax.errorbar(s0, y[i] + o[0], xerr=e0, fmt="s", color=K, ms=4.5, lw=1, label=("Thin, least squares" if net else "Thin absorber") if i == 0 else None)
+        if net:
+            ax.errorbar(m0, y[i] + o[1], xerr=d0, fmt="s", color=K, mfc="white", ms=4, lw=.8, label="Thin, network" if i == 0 else None)
+        ax.errorbar(s1, y[i] + o[2], xerr=[[s1 - ci[0]], [ci[1] - s1]], fmt="o", color=R, ms=4.8, lw=1, label=("Thick, least squares" if net else "Thick absorber") if i == 0 else None)
+        if net:
+            ax.errorbar(m1, y[i] + o[3], xerr=d1, fmt="o", color=R, mfc="white", ms=4.2, lw=.8, label="Thick, network" if i == 0 else None)
+        ax.text(1.02, y[i], ("%+.1f" % bic).replace("-", "\u2212"), transform=ax.get_yaxis_transform(), va="center", ha="left", fontsize=9)
+    ax.text(1.02, n - .42, "$Δ$BIC", transform=ax.get_yaxis_transform(), va="bottom", ha="left", fontsize=9)
+    ax.set_yticks(y, [r[0] for r in rows]); ax.tick_params(axis="y", length=0); ax.set_ylim(-.5, n - .5)
+    ax.set(xlabel="Width of the field distribution, $σ_B$ (T)", xlim=(0, 1.3)); ax.legend(loc="lower right", bbox_to_anchor=(1, 1), ncols=4, columnspacing=1.2, handletextpad=.3)
+    return fig
+
+# ------------------------------------------------------------------ data
+SIX = ("LaFeO3_600", "LaFeO3_800", "LaFeO3_1000", "LFO1200_raw", "La0.875Y0.125FeO3", "La0.75Y0.25FeO3")
+SIX_LABELS = ("LaFeO$_3$, 600 °C", "LaFeO$_3$, 800 °C", "LaFeO$_3$, ‘1000 °C’", "LaFeO$_3$, ‘1200 °C’",
+              "La$_{0.875}$Y$_{0.125}$FeO$_3$", "La$_{0.75}$Y$_{0.25}$FeO$_3$")
+
+
+def data_spectra():
+    import models as M
+    from fit_real_week1 import load
+    data = load(); out = []
+    w = (FD.FP_DEFAULT - 512.5) % 1                 # interpolation weight of the fold
+    var = w ** 2 + (1 - w) ** 2                     # interior variance over folded counts, 0.524
+    for name in ("LaFeO3_800", "La0.75Y0.25FeO3"):
+        v, y, B = data[name]; vf = np.linspace(v.min(), v.max(), 6000); f = {}
+        for thick in (False, True):
+            q = T.real_row(name, "D", thick)["q_ar"]
+            c = M.linear_part(q, v, y, "D", thick, B); th, a, t = M.unpack("D", q, thick)
+            f[thick] = [100 * (M.counts(x, "D", th, a, c, t) / B - 1) for x in (v, vf)] + [q[2]]
+        sd = 100 * np.sqrt(var * np.mean(B * (1 + y / 100))) / B
+        out.append((SIX_LABELS[SIX.index(name)], v, y, f[False][0], f[True][0], sd, f[False][2], f[True][2],
+                    vf, f[False][1], f[True][1]))
     return out
 
 
-def fold_noise_parts():
-    rng = np.random.default_rng(1)
-    F = np.full(512, 2e6)
-    acf_sim, orders = [], []
-    for _ in range(200):
-        e = FD.simulate(F, rng) - F
-        g = gls.acov(e, 6); acf_sim.append(g / g[0])
-        orders.append(gls.select_ar(e)[0])
-    acf_sim = np.array(acf_sim)
-    data = load()
-    rows = np.load("results/real_week2.npy", allow_pickle=True)
-    acf_real = []
-    for n, (v, y, B) in data.items():
-        r = [x for x in rows if x["name"] == n and x["fam"] == "D" and x["thick"]][0]
-        res = M.residual(r["q_ar"], v, y, "D", True, B)
-        g = gls.acov(res, 6); acf_real.append(g / g[0])
-    acf_real = np.array(acf_real)
-    disp = dispersion_low_gradient()
-    return acf_sim, orders, acf_real, disp
+def data_coverage():
+    cells = []
+    for name, title, fam in (("D_thin__thin", "Distribution, thin", "D"), ("D_thick__thick", "Distribution, thick", "D"),
+                             ("T_thin__thin", "Two sites, thin", "T"), ("T_thick__thick", "Two sites, thick", "T")):
+        s = T.starts(name); n = len(s["est"]); d = {}
+        for m in ("ols", "ar", "fold_prof"):
+            r = np.array([T.ratio(s, m, j) for _, j in T.PARS[fam]])
+            d[m] = ((r <= 1).sum(1), (r <= 1.96).sum(1))
+        cells.append((title, [T.TEX[p] for p, _ in T.PARS[fam]], d, n))
+    return cells
 
 
-def fig_noise():
-    rng = np.random.default_rng(1)
-    F = np.full(512, 2e6)
-    acf_sim, orders = [], []
-    for _ in range(200):
-        e = FD.simulate(F, rng) - F
-        g = gls.acov(e, 6); acf_sim.append(g / g[0])
-        orders.append(gls.select_ar(e)[0])
-    acf_sim = np.array(acf_sim)
-    data = load()
-    rows = np.load("results/real_week2.npy", allow_pickle=True)
-    acf_real = []
-    for n, (v, y, B) in data.items():
-        r = [x for x in rows if x["name"] == n and x["fam"] == "D" and x["thick"]][0]
-        res = M.residual(r["q_ar"], v, y, "D", True, B)
-        g = gls.acov(res, 6); acf_real.append(g / g[0])
-    acf_real = np.array(acf_real)
-    disp = dispersion_low_gradient()
-
-    fig, ax = plt.subplots(1, 3, figsize=(7.2, 2.3), gridspec_kw=dict(wspace=0.45))
-    lags = np.arange(7)
-    theory = np.r_[1, 0.454, np.zeros(5)]
-    ax[0].plot(lags, theory, color=GRAY, lw=1.5, ls="--", label="fold theory (MA(1))", zorder=1)
-    ax[0].errorbar(lags, acf_sim.mean(0), yerr=acf_sim.std(0), color=BLUE, marker="o", ms=4,
-                   lw=1.5, capsize=2, label="simulated fold noise")
-    for k, a in enumerate(acf_real):
-        ax[0].plot(lags + 0.12, a, color=ORANGE, marker="s", ms=3, lw=0.8, alpha=0.8,
-                   label="real residuals (6 spectra)" if k == 0 else None)
-    ax[0].axhline(0, color=GRAY, lw=0.5)
-    ax[0].set(xlabel="lag (channels)", ylabel="autocorrelation", title="(a) autocorrelation")
-    ax[0].legend(fontsize=6.5, loc="upper right")
-
-    cnt = np.bincount(orders, minlength=9)[:9]
-    ax[1].bar(np.arange(9), cnt / cnt.sum(), color=BLUE, width=0.7)
-    for p in (3, 4, 5):
-        ax[1].annotate("", xy=(p, 0.02), xytext=(p, -0.12), xycoords=("data", "axes fraction"),
-                       arrowprops=dict(arrowstyle="-|>", color=ORANGE, lw=1))
-    ax[1].text(4, -0.30, "orders selected for the Dy spectra", color=ORANGE, ha="center", fontsize=6.5,
-               transform=ax[1].get_xaxis_transform())
-    ax[1].set(xlabel="AR order selected by BIC", ylabel="fraction of draws",
-              title="(b) AR order, pure fold noise")
-    ax[1].set_xticks(range(9))
-
-    names = list(disp); vals = np.array(list(disp.values()))
-    ax[2].axhspan(1 - 0.13, 1 + 0.13, color=GRAY, alpha=0.15, lw=0)
-    ax[2].axhline(1, color=GRAY, lw=0.8, ls="--")
-    ax[2].plot(np.arange(len(vals)), vals, "o", color=BLUE, ms=5)
-    ax[2].set_xticks(np.arange(len(vals)), names, rotation=60, ha="right", fontsize=6.5)
-    ax[2].set(ylabel="dispersion index", ylim=(0.6, 1.4), title="(c) raw counts vs Poisson")
-    save(fig, "fig1_noise")
+def data_thickness():
+    a, b = T.starts("D_thick__thin"), T.starts("D_thick__thick"); n = len(b["est"])
+    det = [("Baseline %s 8×10$^5$ counts" % w, k) for w, k in zip(("below", "above"), T.bic_bins())]
+    prof = []
+    for name in ("LaFeO3_800", "La0.75Y0.25FeO3"):
+        r = T.PROFILES[name]; g, c, q = r["t5"]
+        prof.append((SIX_LABELS[SIX.index(name)], g, (c - r["sb"]) / r["s2"], q[:, 2]))
+    k = T.METHODS.index("fold_prof"); tr = b["truth"]
+    return tr[:, 6], a["est"][:n, k, 2] - tr[:, 2], b["est"][:, k, 2] - tr[:, 2], det, prof
 
 
-# --------------------------------------------------------- Fig 2 coverage
-def fig_coverage():
-    cells = [("D_thin__thin__fold", "D thin"), ("D_thick__thick__fold", "D thick"),
-             ("T_thin__thin__fold", "T thin"), ("T_thick__thick__fold", "T thick")]
-    meths = [("ols", "OLS", GRAY), ("ar", "AR(p)-GLS", BLUE), ("fold_prof", "fold covariance", ORANGE)]
-    fig, axes = plt.subplots(2, 1, figsize=(7.2, 3.8), sharex=True, gridspec_kw=dict(hspace=0.15))
-    xt, xl, x = [], [], 0
-    grp, glab = [], []
-    for cell, lab in cells:
-        start = x
-        d = np.load("results/%s.npz" % cell, allow_pickle=True)
-        fam = cell[0]; n = len(d["est"])
-        for name, j in TARGETS[fam]:
-            for k, (m, mlab, col) in enumerate(meths):
-                mi = list(d["methods"]).index(m)
-                z = np.abs(d["est"][:, mi, j] - d["truth"][:n, j]) / d["se"][:, mi, j]
-                for ax, lev in zip(axes, (1.0, 1.96)):
-                    c = np.mean(z < lev)
-                    se = np.sqrt(c * (1 - c) / n)
-                    ax.errorbar(x + (k - 1) * 0.22, c, yerr=se, fmt="o", ms=3.5, color=col,
-                                lw=0.8, label=mlab if (x == 0 and lev == 1.0) else None)
-            xt.append(x); xl.append(name.replace("sB", "σ$_B$").replace("delta", "δ")
-                                    .replace("B0", "B$_0$").replace("d1", "δ$_1$")
-                                    .replace("B1", "B$_1$").replace("B2", "B$_2$").replace("f2", "f$_2$"))
-            x += 1
-        grp.append((start + x - 1) / 2); glab.append(lab)
-        x += 0.6
-    for ax, lev, nom in zip(axes, ("68 %", "95 %"), (0.683, 0.95)):
-        ax.axhline(nom, color=INK2, lw=0.8, ls="--")
-        ax.set_ylabel("coverage of %s\ninterval" % lev)
-    axes[0].set_ylim(0.3, 0.9); axes[1].set_ylim(0.65, 1.0)
-    axes[0].legend(ncol=3, fontsize=7, loc="lower left")
-    axes[1].set_xticks(xt, xl, fontsize=7)
-    for gx, gl in zip(grp, glab):
-        axes[1].text(gx, -0.16, gl, ha="center", va="top", fontsize=7.5, color=INK,
-                     transform=axes[1].get_xaxis_transform())
-    save(fig, "fig2_coverage")
+def data_calibration():
+    out = {}
+    for ab in ("thin", "thick"):
+        r = T.calibrated(ab); b = r["true_bin"]
+        out[ab] = {p: {m: [int(r["hit"][p][m][b == k].sum()) for k in range(4)] for m in T.MODES} for p in ("B2", "f2")}
+        out[ab]["n"] = np.bincount(b, minlength=4)
+        out[ab]["width"] = {m: [np.median(r["width"]["B2"][m][b == k]) for k in range(4)] for m in ("global", "binned")}
+    return out
 
 
-# -------------------------------------------------------- Fig 3 thickness
-def fig_thickness():
-    d = np.load("data/D_thick.npz")
-    a = np.load("results/D_thick__thin__fold.npz", allow_pickle=True)
-    b = np.load("results/D_thick__thick__fold.npz", allow_pickle=True)
-    n = len(b["est"])
-    t = d["Y_test"][:n, 6]; Bc = d["B_test"][:n]
-    mi_a = list(a["methods"]).index("fold_prof"); mi_b = list(b["methods"]).index("fold_prof")
-    err_thin = a["est"][:n, mi_a, 2] - a["truth"][:n, 2]
-    err_thick = b["est"][:n, mi_b, 2] - b["truth"][:n, 2]
-    dbic = a["chi2_fold"][:n] - b["chi2_fold"][:n] - np.log(512)
-    fig, ax = plt.subplots(1, 2, figsize=(7.2, 2.6), gridspec_kw=dict(wspace=0.35))
-    ax[0].scatter(t, err_thin, s=6, color=ORANGE, alpha=0.6, lw=0, label="thin analysis")
-    ax[0].scatter(t, err_thick, s=6, color=BLUE, alpha=0.6, lw=0, label="thick analysis")
-    edges = np.array([0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 7.0]); mid = 0.5 * (edges[1:] + edges[:-1])
-    for e, col in ((err_thin, ORANGE), (err_thick, BLUE)):
-        mb = [np.mean(e[(t >= lo) & (t < hi)]) for lo, hi in zip(edges[:-1], edges[1:])]
-        ax[0].plot(mid, mb, color=col, lw=2)
-    ax[0].axhline(0, color=GRAY, lw=0.6)
-    ax[0].set(xlabel="true effective thickness t", ylabel="σ$_B$ estimate − truth (T)",
-              title="(a) field-distribution width, thick data")
-    ax[0].legend(fontsize=7, loc="upper left")
-    e2 = np.array([0.5, 2.0, 4.0, 7.0]); m2 = 0.5 * (e2[1:] + e2[:-1])
-    for lo_b, hi_b, col, lab, off in ((2.5e5, 8e5, BLUE, "baseline < 8×10$^5$ counts", -0.08),
-                                      (8e5, 3.5e6, ORANGE, "baseline > 8×10$^5$ counts", 0.08)):
-        m = (Bc >= lo_b) & (Bc < hi_b)
-        p, se = [], []
-        for lo, hi in zip(e2[:-1], e2[1:]):
-            k = dbic[m & (t >= lo) & (t < hi)] > 0
-            p.append(k.mean()); se.append(np.sqrt(k.mean() * (1 - k.mean()) / max(len(k), 1)))
-        ax[1].errorbar(m2 + off, p, yerr=se, fmt="o-", color=col, lw=1.5, ms=4, capsize=2, label=lab)
-    ax[1].set(xlabel="true effective thickness t", ylabel="P(BIC prefers thick)", ylim=(0, 1),
-              title="(b) can the data see the thickness?")
-    ax[1].legend(fontsize=7, loc="upper left")
-    ax[1].set_ylim(0, 1.15)
-    save(fig, "fig3_thickness")
+def data_real():
+    neu = np.load("results/real_neural.npy", allow_pickle=True); rows = []
+    for name, label in zip(SIX, SIX_LABELS):
+        thin, thick = T.real_row(name, "D", False), T.real_row(name, "D", True); r = T.PROFILES[name]
+        nn = {w: [x for x in neu if x["name"] == name and x["gen"] == "D_" + w and x["par"] == "sB"][0] for w in ("thin", "thick")}
+        rows.append((label, thin["q_ar"][2], thin["se_ar"][2], r["qb"][2], T.profile_range(r, "sB", 1.0)[:2],
+                     nn["thin"]["net"], nn["thin"]["sd"], nn["thick"]["net"], nn["thick"]["sd"],
+                     thin["bic_ar"] - thick["bic_ar"]))
+    return rows
 
 
-# ----------------------------------------------------------- Fig 4 neural
-def fig_neural():
-    r = np.load("results/T_thin__thin__fold.npz", allow_pickle=True)
-    n = len(r["est"]); mi = list(r["methods"]).index("fold_prof")
-    import nets, torch
-    torch.set_num_threads(1)
-    d = np.load("data/T_thin.npz"); Y = d["Y_test"][:n]
-    members = [nets.load("models_w2/T_thin_m%d.pt" % m) for m in range(5)]
-    mu, sd = nets.ensemble(members, nets.prep(d["X_test"][:n]))["deep"]
-    sh = np.load("results/prior_shift.npz")
-    pars = [(1, "B$_1$ (T)"), (5, "B$_2$ (T)"), (8, "f$_2$")]
-    groups = [("in prior\nf$_2$<0.2", Y[:, 8] < 0.2), ("in prior\nf$_2$>0.35", Y[:, 8] > 0.35)]
-    fig, ax = plt.subplots(1, 3, figsize=(7.2, 2.4), gridspec_kw=dict(wspace=0.45))
-    for k, (j, nm) in enumerate(pars):
-        xs, net_r, lsq_r = [], [], []
-        for g, (lab, m) in enumerate(groups):
-            net_r.append(np.sqrt(np.mean((mu[m, j] - Y[m, j]) ** 2)))
-            lsq_r.append(np.sqrt(np.mean((r["est"][m, mi, j] - Y[m, j]) ** 2)))
-        net_r.append(np.sqrt(np.mean((sh["mu"][:, j] - sh["Y"][:, j]) ** 2)))
-        lsq_r.append(np.sqrt(np.mean((sh["est"][:, j] - sh["Y"][:, j]) ** 2)))
-        x = np.arange(3)
-        ax[k].bar(x - 0.18, net_r, 0.34, color=BLUE, label="deep ensemble")
-        ax[k].bar(x + 0.18, lsq_r, 0.34, color=ORANGE, label="least squares")
-        ax[k].set_xticks(x, [g[0] for g in groups] + ["outside\nprior"], fontsize=6.5)
-        ax[k].set_title("RMSE of %s" % nm)
-    h, l = ax[0].get_legend_handles_labels()
-    fig.legend(h, l, fontsize=7, ncol=2, loc="upper center", bbox_to_anchor=(0.5, 1.08))
-    save(fig, "fig4_neural")
-
-
-# ------------------------------------------------------------ Fig 5 real
-def fig_real():
-    rows = np.load("results/real_week2.npy", allow_pickle=True)
-    neu = np.load("results/real_neural.npy", allow_pickle=True)
-    names = ["LaFeO3_600", "LaFeO3_800", "LaFeO3_1000", "LFO1200_raw", "La0.875Y0.125FeO3", "La0.75Y0.25FeO3"]
-    labels = ["LaFeO$_3$\n600 °C", "LaFeO$_3$\n800 °C", "LaFeO$_3$\n1000 °C*", "LaFeO$_3$\n1200 °C (raw)",
-              "Y 0.125", "Y 0.25"]
-    fig, ax = plt.subplots(figsize=(7.2, 2.6))
-    for i, nm in enumerate(names):
-        rr = {r["thick"]: r for r in rows if r["name"] == nm and r["fam"] == "D"}
-        for thick, col, off in ((False, ORANGE, -0.15), (True, BLUE, 0.15)):
-            r = rr[thick]
-            ax.errorbar(i + off, r["q_ar"][2], yerr=r["se_ar"][2], fmt="o", color=col, ms=5,
-                        capsize=2, lw=1, label=("least squares, %s" % ("thick" if thick else "thin")) if i == 0 else None)
-            g = "D_%s" % ("thick" if thick else "thin")
-            nn = [x for x in neu if x["name"] == nm and x["gen"] == g and x["par"] == "sB"][0]
-            ax.plot(i + off + 0.08, nn["net"], marker="D", ms=4, mfc="none", mec=col, lw=0,
-                    label=("network, %s" % ("thick" if thick else "thin")) if i == 0 else None)
-        dbic = rr[False]["bic_ar"] - rr[True]["bic_ar"]
-        ax.text(i, 0.05, "ΔBIC %+.0f" % dbic, ha="center", fontsize=6.5, color=INK2)
-    ax.set_xticks(np.arange(len(names)), labels, fontsize=6.5)
-    ax.set(ylabel="σ$_B$ (T)", ylim=(0, 1.25))
-    ax.legend(fontsize=6.5, ncol=4, loc="upper center", bbox_to_anchor=(0.5, 1.13))
-    save(fig, "fig5_real")
+def main():
+    style(); os.makedirs("figures", exist_ok=True)
+    sh = np.load("results/neural_shift.npz"); sd = [sh["inprior_Y"][:, j].std() for j in (1, 5, 8)]
+    rows = data_real()
+    for name, fig in (("figure_1", noise(np.load("results/noise_parts.npz"))), ("figure_2", coverage(data_coverage())),
+                      ("figure_3", thickness(*data_thickness())), ("figure_4", calibration(data_calibration())),
+                      ("figure_5", spectra(data_spectra(), ((1.25, 2.2), (1.2, 2.2)))), ("figure_6", real(rows, False)),
+                      ("figure_S1", network(sh, sd)), ("figure_S2", real(rows, True))):
+        for ext in ("pdf", "png"):
+            fig.savefig("figures/%s.%s" % (name, ext), metadata={"CreationDate": None} if ext == "pdf" else None)
+        plt.close(fig); print(name)
 
 
 if __name__ == "__main__":
-    for f in (fig_noise, fig_coverage, fig_thickness, fig_neural, fig_real):
-        f(); print(f.__name__, "ok", flush=True)
+    main()

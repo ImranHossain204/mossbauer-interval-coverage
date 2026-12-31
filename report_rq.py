@@ -1,5 +1,7 @@
 """
-report_rq.py -- coverage / bias / width tables from results/*.npz.
+report_rq.py -- coverage / bias / width tables of the eval_classical.py results
+(fits started from the truth and two prior draws, used only to test the starts;
+the tables of the paper come from make_tables.py).
 
 Targets with the same physical meaning under thin and thick analysis:
   D: delta, B0, sB        T: d1, B1, B2, f2
@@ -37,7 +39,7 @@ def table(path):
 
 
 if __name__ == "__main__":
-    files = sorted(glob.glob("results/*.npz"))
+    files = sorted(glob.glob("results/[DT]_*__*__*.npz"))
     for f in files:
         rows, ex = table(f)
         r0 = rows[0]

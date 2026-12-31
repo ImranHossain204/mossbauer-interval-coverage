@@ -1,0 +1,5 @@
+set,1 random start,best of 2,best of 4,best of 8,network start,evaluations saved (%)
+Distribution thin,1.00,1.00,1.00,1.00,1.00,38
+Distribution thick,1.00,1.00,1.00,1.00,1.00,26
+Two-site thin,0.90,0.96,0.98,0.99,0.92,22
+Two-site thick,0.94,0.97,0.99,1.00,0.95,36

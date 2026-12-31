@@ -1,5 +1,5 @@
 """
-priors.py -- Phase 1.
+priors.py -- what the archived fits say about the ranges of the simulator.
 
 Derive the synthetic-data sampling distribution from the ten real fits
 rather than from guesswork, and measure the actual noise level of the
@@ -228,7 +228,7 @@ def coverage_figure(rows, path="figure5_priors.png"):
         ax.tick_params(labelsize=8)
         ax.grid(alpha=0.25, axis="x")
     axes[0, 0].legend(fontsize=8, loc="upper right")
-    fig.suptitle("Phase 1: the synthetic prior must be wider than the data, "
+    fig.suptitle("The synthetic prior must be wider than the data, "
                  "or the network can succeed without reading the spectrum",
                  fontsize=11)
     fig.tight_layout()

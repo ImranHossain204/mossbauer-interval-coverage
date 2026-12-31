@@ -1,13 +1,14 @@
 """
 eval_classical.py -- least-squares estimates and Jacobian intervals on the
-synthetic test sets, under three noise assumptions (RQ2/RQ3).
+synthetic test sets, under three noise assumptions. analyse() is the fit used
+everywhere. Run as a script it starts from the truth, which the paper uses only
+to test the starting values (supplementary sections S3 and S4); the published
+coverage comes from prior_starts.py, which never uses the truth.
 
 Usage: python3 eval_classical.py <gen> <analysis: thin|thick> <noise: fold|indep> [n]
 
 For each test spectrum:
-  starts : truth mapped to the analysis model + 2 prior draws (the best
-           cost is the global-minimum proxy; the CNN start is added later
-           for RQ1)
+  starts : truth mapped to the analysis model + 2 prior draws
   OLS    : s^2 = SS / (n - k - 3),  cov = s^2 (J^T J)^-1
   AR     : AR(p) by BIC on the OLS residual, refit, profiled scale
   FOLD   : exact fold covariance from the fitted OLS curve, refit;
