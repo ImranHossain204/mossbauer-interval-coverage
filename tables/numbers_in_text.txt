@@ -5,6 +5,28 @@ SECTION 3.1
   800 C: lag-1 0.64 raw, 0.25 after the fold covariance, 0.01 after AR(5)
   reduced chi2 with the fold covariance, measured spectra: 1.11-1.52
   dispersion index of the nine raw files: 0.83-1.21; 95 % of simulated records 0.76-1.25
+SECTIONS 2.4 AND 3.2
+  D_thin__thin: amplitude limited to 0.45 in 0 of 300 spectra 
+  D_thick__thin: amplitude limited to 0.45 in 0 of 300 spectra 
+  T_thin__thin: amplitude limited to 0.45 in 0 of 300 spectra 
+  T_thick__thick: amplitude limited to 0.45 in 0 of 200 spectra 
+  T_calib_thin__thin: amplitude limited to 0.45 in 0 of 1500 spectra 
+  T_calib_thick__thick: amplitude limited to 0.45 in 2 of 800 spectra [91000177, 91000541]
+  Dthin B0, 68.3 %: fold minus raw +0.000 [-0.011, +0.011]; covered by the folded fit only 0, by the raw fit only 0
+  Dthin B0, 95 %: fold minus raw +0.000 [-0.019, +0.019]; covered by the folded fit only 0, by the raw fit only 0
+  Dthin sB, 68.3 %: fold minus raw -0.010 [-0.042, +0.022]; covered by the folded fit only 4, by the raw fit only 6
+  Dthin sB, 95 %: fold minus raw -0.020 [-0.049, +0.004]; covered by the folded fit only 0, by the raw fit only 4
+  Dthin B0 RMSE: raw 0.0314 T, fold 0.0314 T
+  Dthick B0, 68.3 %: fold minus raw +0.000 [-0.017, +0.017]; covered by the folded fit only 0, by the raw fit only 0
+  Dthick B0, 95 %: fold minus raw +0.000 [-0.032, +0.032]; covered by the folded fit only 0, by the raw fit only 0
+  Dthick sB, 68.3 %: fold minus raw -0.008 [-0.042, +0.026]; covered by the folded fit only 1, by the raw fit only 2
+  Dthick sB, 95 %: fold minus raw -0.008 [-0.046, +0.026]; covered by the folded fit only 0, by the raw fit only 1
+  Tthin B1, 68.3 %: fold minus raw +0.005 [-0.026, +0.036]; covered by the folded fit only 5, by the raw fit only 4
+  Tthin B1, 95 %: fold minus raw -0.005 [-0.034, +0.023]; covered by the folded fit only 2, by the raw fit only 3
+  Tthin B2, 68.3 %: fold minus raw -0.010 [-0.039, +0.019]; covered by the folded fit only 3, by the raw fit only 5
+  Tthin B2, 95 %: fold minus raw +0.020 [-0.007, +0.048]; covered by the folded fit only 5, by the raw fit only 1
+  Tthin f2, 68.3 %: fold minus raw -0.010 [-0.052, +0.032]; covered by the folded fit only 8, by the raw fit only 10
+  Tthin f2, 95 %: fold minus raw -0.010 [-0.045, +0.024]; covered by the folded fit only 4, by the raw fit only 6
 SECTION 3.3
   median SE of B0, distribution thin: OLS 0.0143 T, fold 0.0195 T
   median ratio of the two within a spectrum: 1.36
@@ -15,9 +37,13 @@ SECTION 3.3
   OLS on independent noise, f2: thin 61.3/87.7 %, thick 60.5/91.0 %
   B2, two-site thin: median |error| 0.11 T, median SE 0.12 T, RMSE 0.93 T, errors above 2 T in 9 spectra
   B2 68 % coverage: f2 < 0.2 30 % (120 spectra), f2 > 0.35 62 %
-  150 thin spectra, B1: profile 64.0/93.3 %, standard error 62.7/92.7 %
-  150 thin spectra, B2: profile 50.0/84.7 %, standard error 50.7/80.0 %
-  150 thin spectra, f2: profile 53.3/93.3 %, standard error 55.3/86.0 %
+  150 thin spectra, scans that found a lower minimum: 7
+  B1: profile 62.7/92.0 %, standard error of the main test 63.3/91.3 %; hits at 95 % 138 and 137; 95 % intervals open at a fitting bound 1; site labels cross inside 1
+     true f2 < 0.15 (40 spectra): profile 34, standard error 35 at 95 %; median width 0.09 against 0.09
+  B2: profile 50.0/84.7 %, standard error of the main test 49.3/79.3 %; hits at 95 % 127 and 119; 95 % intervals open at a fitting bound 0; site labels cross inside 1
+     true f2 < 0.15 (40 spectra): profile 25, standard error 22 at 95 %; median width 0.89 against 0.70
+  f2: profile 52.0/90.0 %, standard error of the main test 56.7/86.0 %; hits at 95 % 135 and 129; 95 % intervals open at a fitting bound 19; site labels cross inside 0
+     true f2 < 0.15 (40 spectra): profile 33, standard error 30 at 95 %; median width 0.12 against 0.11
 SECTION 3.4
   sigma_B error of the thin model, t 0.5-2: +0.072 +- 0.007 T (71 spectra)
   sigma_B error of the thin model, t 2-4: +0.165 +- 0.008 T (99 spectra)
@@ -32,6 +58,9 @@ SECTION 3.4
   two sites, thin spectra (200), thin / thick model: B1 RMSE 0.172/0.165, median |error| 0.020/0.019, 95 % coverage 91.0/90.5 %
   two sites, thin spectra (200), thin / thick model: B2 RMSE 0.995/1.099, median |error| 0.125/0.134, 95 % coverage 78.0/82.0 %
   two sites, thin spectra (200), thin / thick model: f2 RMSE 0.124/0.127, median |error| 0.028/0.025, 95 % coverage 86.5/87.0 %
+     B1: RMSE thick minus thin, paired bootstrap 95 % -0.032 to +0.020; share of the five largest errors in the sum of squares 0.94 / 0.93
+     B2: RMSE thick minus thin, paired bootstrap 95 % -0.019 to +0.206; share of the five largest errors in the sum of squares 0.84 / 0.85
+     f2: RMSE thick minus thin, paired bootstrap 95 % -0.020 to +0.034; share of the five largest errors in the sum of squares 0.71 / 0.69
   two sites, thick spectra, thin model: B1 bias +0.031 T, f2 bias +0.027, 95 % coverage d1 94 %, B1 73 %, B2 76 %, f2 69 %
   LaFeO3_800: t = 2.40, 95 % range 1.48-3.20, sigma_B along it 0.20-0.32 T, thin model delta chi2 20.4
   La0.75Y0.25FeO3: t = 5.48, 95 % range < 0.05-8.88, sigma_B along it 0.61-1.07 T, thin model delta chi2 3.5
@@ -39,13 +68,19 @@ SECTION 3.5
   thin: calibration spectra per bin [373, 273, 325, 529]; bootstrap 95 % of the B2 factor, lowest bin 5.3-9.2, highest bin 1.3-5.5
      95 % coverage none/one/binned: B2 0.783/0.950/0.953, f2 0.833/0.950/0.947
      width of the binned interval of B2 against one factor: median -41 %, mean -5 %; spectra gained 4, lost 3
+     corrected 95 % intervals of f2 that reach below 0: 31 %, above 1: 3 %; 90th percentile of the B2 width 5.0 T
+     sites below 0.15 with an estimate above 0.15: 17 of 85
   thick: calibration spectra per bin [178, 154, 186, 282]; bootstrap 95 % of the B2 factor, lowest bin 3.0-5.1, highest bin 1.2-3.2
      95 % coverage none/one/binned: B2 0.825/0.925/0.910, f2 0.895/0.945/0.960
      width of the binned interval of B2 against one factor: median -44 %, mean -10 %; spectra gained 4, lost 7
+     corrected 95 % intervals of f2 that reach below 0: 22 %, above 1: 3 %; 90th percentile of the B2 width 3.0 T
+     sites below 0.15 with an estimate above 0.15: 14 of 45
 SECTION 3.7
   B0 thick minus thin: 0.0005-0.0052 T
   800 C, two sites, thin model: B1 52.7 T, B2 52.0 T, f2 0.60 +- 0.11
   800 C, two sites, thick model: B1 52.6 T, B2 52.1 T, f2 0.59 +- 0.16
+  '1000 C' and '1200 C': B0 differs by 0.082 T, standard errors 0.013 and 0.019 T
+  reduced chi2 with the fold covariance, both models: 1.11-1.59
   summed delta chi2 by source width: 0.097: 0.0, 0.1: 0.2, 0.11: 0.8, 0.12: 1.5, 0.13: 2.2, 0.14: 2.9, 0.15: 3.8, 0.17: 10.0, 0.2: 59.7, 0.25: 339.3
   source width at 3.84: 0.150 mm/s, leaving one spectrum out 0.150-0.154
   change of sigma_B from its value at 0.12 mm/s: at most 0.012 T for 0.097-0.15, 0.004 T for 0.11-0.13
@@ -56,6 +91,19 @@ SUPPLEMENT S3 AND S4
   T_thick__thick: started from the truth, same estimates in 98 % of the spectra, coverage changes by at most 0.010
   D_thin__thick: a at its bound 0.5 in 58.0 %, median t 0.43; with a <= 5 median t 0.05, median |change of sigma_B| 0.007 T, within 0.01 T in 59 %, bias -0.030 T, coverage 86.0/96.7 % (bound 0.5: 84.0/96.7 %)
   D_thick__thick: a at its bound 0.5 in 10.0 %, median t 3.18; with a <= 5 median t 3.18, median |change of sigma_B| 0.000 T, within 0.01 T in 94 %, bias +0.003 T, coverage 76.7/96.0 % (bound 0.5: 76.7/96.0 %)
+SUPPLEMENT S7
+  D_thin__thin, fold covariance: largest change of coverage, periodic 0.0033, first channel omitted 0.0033
+  D_thin__thin, OLS: largest change of coverage, periodic 0.0000
+     change of an estimate, periodic: median 0.0004 SE, below 0.05 SE in 100.0 %; median ratio of standard errors 1.0000
+  D_thick__thick, fold covariance: largest change of coverage, periodic 0.0050, first channel omitted 0.0050
+  D_thick__thick, OLS: largest change of coverage, periodic 0.0050
+     change of an estimate, periodic: median 0.0005 SE, below 0.05 SE in 100.0 %; median ratio of standard errors 1.0000
+  T_thin__thin, fold covariance: largest change of coverage, periodic 0.0067, first channel omitted 0.0067
+  T_thin__thin, OLS: largest change of coverage, periodic 0.0033
+     change of an estimate, periodic: median 0.0006 SE, below 0.05 SE in 99.5 %; median ratio of standard errors 1.0000
+  T_thick__thick, fold covariance: largest change of coverage, periodic 0.0050, first channel omitted 0.0050
+  T_thick__thick, OLS: largest change of coverage, periodic 0.0100
+     change of an estimate, periodic: median 0.0009 SE, below 0.05 SE in 99.2 %; median ratio of standard errors 1.0000
 SUPPLEMENT S6
   inprior: RMSE network / least squares B1 0.043/0.249, B2 0.304/0.766, f2 0.044/0.118; 68 % coverage network / least squares B1 82.0/56.0, B2 78.0/48.0, f2 71.3/53.3; flagged 7.0 %
   f2: RMSE network / least squares B1 0.060/0.078, B2 0.133/0.118, f2 0.064/0.067; 68 % coverage network / least squares B1 76.0/60.5, B2 78.5/64.0, f2 43.5/71.5; flagged 8.0 %

@@ -10,8 +10,10 @@ re-interpolation noise with standard deviation
     sd = |w_a - w_b| * sqrt(2 lam) * sqrt(2)
 
 (lam = raw counts per channel, two halves) and negative lag-1 correlation.
-Independent measurements at the same count level would instead differ by
-about sqrt(2) times the folded Poisson sd.
+Independent measurements at the same count level would instead differ by about
+sqrt((g_a + g_b) F), where g = w^2 + (1 - w)^2 is the interior variance factor of
+each fold (0.524 at FP 512.11, 0.731 at 512.34). This benchmark is approximate,
+because it assumes equal means and ignores the two end channels.
 """
 import os
 import numpy as np
@@ -46,7 +48,7 @@ if __name__ == "__main__":
                 wa = (S[a][2] - 1 - 511.5) % 1.0
                 wb = (S[b][2] - 1 - 511.5) % 1.0
                 pred = abs(wa - wb) * np.sqrt(2 * lam) * np.sqrt(2)
-                indep = np.sqrt(2 * 0.525 * Fa.mean())
+                indep = np.sqrt(sum(w ** 2 + (1 - w) ** 2 for w in (wa, wb)) * Fa.mean())
                 print("  %s vs %s: rel %.1e, diff sd %.0f (re-fold of same counts "
                       "predicts %.0f; independent measurements ~%.0f), lag-1 %.2f"
                       % (a, b, rel, d.std(), pred, indep,

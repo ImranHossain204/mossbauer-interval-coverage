@@ -18,7 +18,7 @@ import models as M
 import gls
 import simulator as S
 from fit_real_week1 import load
-from eval_classical import full_start, jac_cov
+from eval_classical import canon, full_start, jac_cov
 
 N_LIN = 3
 
@@ -47,17 +47,24 @@ if __name__ == "__main__":
                 lo, hi = M.bounds(fam, thick)
                 k = len(lo) + N_LIN
                 qa, ssa, ra = M.fit(v, y, fam, thick, B, [fits[thick]], W=W)
-                ll = W.loglik(M.residual(qa, v, y, fam, thick, B))
-                se_a = np.sqrt(np.diag(jac_cov(ra, ssa / (len(y) - k))))
+                # exact likelihood at the optimum, scale profiled; ssa is the weighted
+                # sum of squares with the background solved under the same covariance
+                n = len(y)
+                ll = -0.5 * (n * np.log(2 * np.pi * ssa / n) + n + W.logdet)
+                se_a = np.sqrt(np.diag(jac_cov(ra, ssa / (n - k))))
+                ca = M.linear_part(qa, v, y, fam, thick, B, W=W)
+                res = y + 100.0 - M.design(v, fam, qa, thick, B) @ ca        # data - fit, percent
+                assert abs(np.sum(W(res) ** 2) / ssa - 1) < 1e-8
+                qc, sc = canon(fam, qa, se_a)
                 c = M.linear_part(fits[thick], v, y, fam, thick, B)
                 th_, a_, t_ = M.unpack(fam, fits[thick], thick)
                 Wf = gls.fold_whitener(M.counts(v, fam, th_, a_, c, t_), B=B)
                 qf, ssf, rf = M.fit(v, y, fam, thick, B, [fits[thick]], W=Wf)
-                se_f = np.sqrt(np.diag(jac_cov(rf, ssf / (len(y) - k))))
+                qfc, sfc = canon(fam, qf, np.sqrt(np.diag(jac_cov(rf, ssf / (len(y) - k)))))
                 rows.append(dict(name=name, fam=fam, thick=thick, p=p,
-                                 q_ar=M.canonical(fam, qa), se_ar=se_a,
+                                 q_ar=qc, se_ar=sc, q_ar_raw=qa, c_ar=ca, res_ar=res, ss_ar=ssa,
                                  bic_ar=-2 * ll + (k + p) * np.log(len(y)),
-                                 q_fold=M.canonical(fam, qf), se_fold=se_f,
+                                 q_fold=qfc, se_fold=sfc,
                                  chi2dof_fold=ssf / (len(y) - k)))
         print(name, "done", flush=True)
     np.save("results/real_week2.npy", rows, allow_pickle=True)

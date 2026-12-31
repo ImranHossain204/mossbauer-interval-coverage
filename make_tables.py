@@ -3,7 +3,7 @@ make_tables.py -- every results table of the paper and its supplement, computed
 from results/, and the main numbers quoted in the text.
 
 Usage: python make_tables.py
-Output: tables/table_3.csv ... table_S13.csv and tables/numbers_in_text.txt
+Output: tables/table_3.csv ... table_S14.csv and tables/numbers_in_text.txt
 (tables 1, 2 and S1 describe the input: see README.md, simulator.py and the scripts)
 """
 import csv
@@ -163,6 +163,24 @@ def text_numbers(boot=20000):
     say("  dispersion index of the nine raw files: %.2f-%.2f; 95 %% of simulated records %.2f-%.2f",
         n["disp"].min(), n["disp"].max(), *np.percentile(n["sim"], [2.5, 97.5]))
 
+    say("SECTIONS 2.4 AND 3.2")
+    import prior_starts as PS
+    import simulator as S
+    for name in ("D_thin__thin", "D_thick__thin", "T_thin__thin", "T_thick__thick", "T_calib_thin__thin", "T_calib_thick__thick"):
+        fam, th, _, base, n0, _ = PS.SETS[name]
+        k = [base + i for i in range(n0) if S.draw(np.random.default_rng(base + i), fam, th)["a"] >= 0.45 - 1e-12]
+        say("  %s: amplitude limited to 0.45 in %d of %d spectra %s", name, len(k), n0, k or "")
+    from eval_classical import canon
+    for cell, ps in (("Dthin", R.PARS["D"][1:3]), ("Dthick", R.PARS["D"][1:3]), ("Tthin", R.PARS["T"][1:])):
+        x = np.load("results/raw_exchange__%s.npz" % cell); t = x["truth"]
+        q = {m: np.array([canon(cell[0], e[k], s[k]) for e, s in zip(x["est"], x["se"])]) for k, m in ((0, "raw"), (3, "fold"))}
+        for p, j in ps:
+            for z, l in ((1, "68.3"), (1.96, "95")):
+                hit = {m: np.abs(v[:, 0, j] - t[:, j]) <= z * v[:, 1, j] for m, v in q.items()}
+                say("  %s %s, %s %%: fold minus raw %+.3f [%+.3f, %+.3f]; covered by the folded fit only %d, by the raw fit only %d", cell, p, l, *R.paired_difference(hit["fold"], hit["raw"]))
+        if cell == "Dthin":
+            say("  Dthin B0 RMSE: raw %.4f T, fold %.4f T", *[np.sqrt(np.mean((q[m][:, 0, 1] - t[:, 1]) ** 2)) for m in ("raw", "fold")])
+
     say("SECTION 3.3")
     D, W, T, U = [R.starts(s) for _, s in SETS]
     say("  median SE of B0, distribution thin: OLS %.4f T, fold %.4f T", np.median(D["se"][:, 0, 1]), np.median(D["se"][:, F, 1]))
@@ -179,10 +197,13 @@ def text_numbers(boot=20000):
     say("  B2, two-site thin: median |error| %.2f T, median SE %.2f T, RMSE %.2f T, errors above 2 T in %d spectra",
         np.median(np.abs(e)), np.median(T["se"][:, F, 5]), np.sqrt(np.mean(e ** 2)), np.sum(np.abs(e) > 2))
     say("  B2 68 %% coverage: f2 < 0.2 %.0f %% (%d spectra), f2 > 0.35 %.0f %%", 100 * np.mean(r[f2 < .2] <= 1), np.sum(f2 < .2), 100 * np.mean(r[f2 > .35] <= 1))
-    p = np.load("results/profile__T_thin__thin.npz")
+    p = np.load("results/profile_prior__T_thin__thin.npz"); n0 = len(p["est"])
+    say("  %d thin spectra, scans that found a lower minimum: %d", n0, np.sum(p["restarts"] > 0))
     for k, j in enumerate(p["pars"]):
-        nm = {i: q for q, i in R.PARS["T"]}[j]; t = p["truth"][:, j]; x = np.abs(p["est"][:, j] - t) / p["se"][:, j]
-        say("  150 thin spectra, %s: profile %s, standard error %s", nm, pc([np.mean((t >= p["lo" + L][:, k]) & (t <= p["hi" + L][:, k])) for L in ("68", "95")]), pc((np.mean(x <= 1), np.mean(x <= 1.96))))
+        nm = {i: q for q, i in R.PARS["T"]}[j]; t = p["truth"][:, j]; x = R.ratio(T, F, j, n0); L = p["limits"][:, k]
+        hit = [(t >= L[:, l, 0]) & (t <= L[:, l, 1]) for l in (0, 1)]
+        say("  %s: profile %s, standard error of the main test %s; hits at 95 %% %d and %d; 95 %% intervals open at a fitting bound %d; site labels cross inside %d", nm, pc([h.mean() for h in hit]), pc((np.mean(x <= 1), np.mean(x <= 1.96))), hit[1].sum(), np.sum(x <= 1.96), np.sum((L[:, 1, 2] + L[:, 1, 3]) > 0), np.sum(L[:, 1, 4] > 0))
+        w = p["truth"][:, 8] < 0.15; say("     true f2 < 0.15 (%d spectra): profile %d, standard error %d at 95 %%; median width %.2f against %.2f", w.sum(), hit[1][w].sum(), np.sum(x[w] <= 1.96), np.median((L[:, 1, 1] - L[:, 1, 0])[w]), np.median(3.92 * T["se"][:n0, F, j][w]))
 
     say("SECTION 3.4")
     A = R.starts("D_thick__thin"); t = A["truth"][:, 6]; e = A["est"][:, F, 2] - A["truth"][:, 2]
@@ -203,6 +224,11 @@ def text_numbers(boot=20000):
         md = lambda d: np.median(np.abs(d["est"][:m, F, j] - d["truth"][:m, j]))
         say("  two sites, thin spectra (%d), thin / thick model: %s RMSE %.3f/%.3f, median |error| %.3f/%.3f, 95 %% coverage %.1f/%.1f %%", m, p, rm(T, j, m), rm(X, j), md(T), md(X),
             100 * np.mean(R.ratio(T, F, j, m) <= 1.96), 100 * R.coverage(X, F, j)[1])
+    rng = np.random.default_rng(0); pick = rng.integers(0, m, (20000, m))
+    for p, j in R.PARS["T"][1:]:
+        a, b2 = [(d["est"][:m, F, j] - d["truth"][:m, j]) ** 2 for d in (T, X)]
+        diff = np.sqrt(b2[pick].mean(1)) - np.sqrt(a[pick].mean(1))
+        say("     %s: RMSE thick minus thin, paired bootstrap 95 %% %+.3f to %+.3f; share of the five largest errors in the sum of squares %.2f / %.2f", p, *np.percentile(diff, [2.5, 97.5]), np.sort(a)[-5:].sum() / a.sum(), np.sort(b2)[-5:].sum() / b2.sum())
     X = R.starts("T_thick__thin")
     say("  two sites, thick spectra, thin model: B1 bias %+.3f T, f2 bias %+.3f, 95 %% coverage %s", *[np.mean(X["est"][:, F, j] - X["truth"][:, j]) for j in (1, 8)], ", ".join("%s %.0f %%" % (p, 100 * R.coverage(X, F, j)[1]) for p, j in R.PARS["T"]))
     for s in ("LaFeO3_800", "La0.75Y0.25FeO3"):
@@ -217,11 +243,18 @@ def text_numbers(boot=20000):
         say("     95 %% coverage none/one/binned: B2 %s, f2 %s", *["/".join("%.3f" % c["hit"][p][q].mean() for q in R.MODES) for p in ("B2", "f2")])
         say("     width of the binned interval of B2 against one factor: median %+.0f %%, mean %+.0f %%; spectra gained %d, lost %d", *[100 * (f(w["binned"]) / f(w["global"]) - 1) for f in (np.median, np.mean)], np.sum(h["binned"] & ~h["global"]), np.sum(~h["binned"] & h["global"]))
 
+        e = R.starts("T_%s__%s" % (ab, ab))["est"][:, F]
+        say("     corrected 95 %% intervals of f2 that reach below 0: %.0f %%, above 1: %.0f %%; 90th percentile of the B2 width %.1f T", 100 * np.mean(e[:, 8] - c["width"]["f2"]["binned"] / 2 < 0), 100 * np.mean(e[:, 8] + c["width"]["f2"]["binned"] / 2 > 1), np.percentile(w["binned"], 90))
+        weak = c["true_bin"] == 0; say("     sites below 0.15 with an estimate above 0.15: %d of %d", np.sum(weak & (c["est_bin"] > 0)), weak.sum())
+
     say("SECTION 3.7")
     rows = [(R.real_row(s, "D", False)["q_ar"], R.real_row(s, "D", True)["q_ar"]) for _, s in SPECTRA]
     say("  B0 thick minus thin: %.4f-%.4f T", min(b[1] - a[1] for a, b in rows), max(b[1] - a[1] for a, b in rows))
     for th in (False, True):
         q = R.real_row("LaFeO3_800", "T", th); say("  800 C, two sites, %s model: B1 %.1f T, B2 %.1f T, f2 %.2f +- %.2f", "thick" if th else "thin", q["q_ar"][1], q["q_ar"][5], q["q_ar"][8], q["se_ar"][8])
+    a, b = [R.real_row(s, "D", True) for s in ("LaFeO3_1000", "LFO1200_raw")]
+    say("  '1000 C' and '1200 C': B0 differs by %.3f T, standard errors %.3f and %.3f T", a["q_ar"][1] - b["q_ar"][1], a["se_ar"][1], b["se_ar"][1])
+    say("  reduced chi2 with the fold covariance, both models: %.2f-%.2f", *[f(R.real_row(s, "D", th)["chi2dof_fold"] for _, s in SPECTRA for th in (False, True)) for f in (min, max)])
     G = [g for g, _, _ in R.PROFILES["LaFeO3_800"]["src"]]
     each = np.array([[(ss - R.PROFILES[s]["sb"]) / R.PROFILES[s]["s2"] for _, _, ss in R.PROFILES[s]["src"]] for _, s in SPECTRA])
 
@@ -246,6 +279,17 @@ def text_numbers(boot=20000):
         cv = lambda d, m: pc([np.mean(np.abs(d["est"][:m, F, 2] - d["truth"][:m, 2]) <= z * d["se"][:m, F, 2]) for z in (1, 1.96)])
         say("  %s: a at its bound 0.5 in %.1f %%, median t %.2f; with a <= 5 median t %.2f, median |change of sigma_B| %.3f T, within 0.01 T in %.0f %%, bias %+.3f T, coverage %s (bound 0.5: %s)",
             name, 100 * np.mean(ea[:n, 5] > 0.499), np.median(ea[:n, 6]), np.median(eb[:, 6]), np.median(np.abs(ds)), 100 * np.mean(np.abs(ds) <= 0.01), np.mean(eb[:, 2] - b["truth"][:n, 2]), cv(b, n), cv(a, n))
+
+    say("SUPPLEMENT S7")
+    for name in ("D_thin__thin", "D_thick__thick", "T_thin__thin", "T_thick__thick"):
+        d = np.load("results/edge__%s.npz" % name); js = [j for _, j in R.PARS[name[0]]]; t = d["truth"][:, None, js]
+        for lab, e, s, k in (("fold covariance", "est", "se", 3), ("OLS", "ols", "ols_se", 2)):
+            z = np.abs(d[e][:, :, js] - t) / d[s][:, :, js]; c = np.array([(z <= L).mean(0) for L in (1, 1.96)])
+            say("  %s, %s: largest change of coverage, periodic %.4f%s", name, lab, np.abs(c[:, 1] - c[:, 0]).max(), "" if k == 2 else ", first channel omitted %.4f" % np.abs(c[:, 2] - c[:, 0]).max())
+        dz = np.abs(d["est"][:, 1][:, js] - d["est"][:, 0][:, js]) / d["se"][:, 0][:, js]
+        say("     change of an estimate, periodic: median %.4f SE, below 0.05 SE in %.1f %%; median ratio of standard errors %.4f", np.median(dz), 100 * np.mean(dz < .05), np.median(d["se"][:, 1][:, js] / d["se"][:, 0][:, js]))
+    d = np.load("results/edge_archive.npz")
+    write("S14", ["spectrum"] + [str(x) for x in d["columns"]], [[n] + ["%.4f" % x if i == 4 else "%+.1f" % x if i < 2 else "%.1f" % x for i, x in enumerate(q)] for n, q in zip(d["names"], d["rows"])])
 
     say("SUPPLEMENT S6")
     d = np.load("results/neural_shift.npz"); cols = network_columns(); score = {}

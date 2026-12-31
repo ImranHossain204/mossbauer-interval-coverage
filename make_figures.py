@@ -94,14 +94,14 @@ def noise(d):
     for xx, l in seen.items():
         ax[1].plot(xx, n[xx] + 5, "v", color=R, ms=5); ax[1].text(xx, n[xx] + 9, ",\n".join(l), ha="center", va="bottom", color=R, fontsize=8, linespacing=1.0)
     ax[1].set(xlabel="Autoregressive order chosen by BIC", ylabel="Simulated folds (of 200)", ylim=(0, 124), xlim=(-.6, 7.6)); ax[1].set_xticks(range(8)); ax[1].set_yticks([0, 25, 50, 75, 100])
-    nm, v = list(d["names_disp"]), d["disp"]
+    nm, v = [n.replace("1200 °C", "‘1200 °C’") for n in d["names_disp"]], d["disp"]
     lo, hi = np.percentile(d["sim"], [2.5, 97.5])
     ax[2].axvspan(lo, hi, color=BAND, lw=0); ax[2].axvline(1, color=G, lw=.8, ls=(0, (4, 2)))
     ax[2].plot(v, np.arange(9)[::-1], "o", color=K, ms=4.5); ax[2].set_yticks(np.arange(9)[::-1], nm); ax[2].set_ylim(-.7, 8.7)
-    ax[2].set(xlabel="Scatter relative to Poisson counting", xlim=(.6, 1.4))
+    ax[2].set(xlabel="Mean squared sweep difference\n(Poisson variance = 1)", xlim=(.6, 1.4))
     ax[2].tick_params(axis="y", length=0)
     b = 1.96 / np.sqrt(512); ax[3].axhspan(-b, b, color=BAND, lw=0); ax[3].axhline(0, color=LG, lw=.6)
-    for s, c, m, ls, l in zip(d["d3"], (G, K, R), ("^", "s", "o"), (":", "--", "-"), ("Raw residuals", "Fold covariance removed", "AR(5) removed")):
+    for s, c, m, ls, l in zip(d["d3"], (G, K, R), ("^", "s", "o"), (":", "--", "-"), ("Folded residuals", "Fold covariance removed", "AR(5) removed")):
         ax[3].plot(L, s, color=c, marker=m, ms=4, lw=1, ls=ls, label=l)
     ax[3].set(xlabel="Lag (channels)", ylabel="Autocorrelation", ylim=(-.2, 1.08)); ax[3].legend(loc="upper right", title="LaFeO$_3$, 800 °C", alignment="left")
     for i, s in enumerate("abcd"):
@@ -112,7 +112,7 @@ def noise(d):
 def coverage(cells):
     """cells: list of (title, [names], {method: (k68, k95)}, n)."""
     w = [len(c[1]) for c in cells]
-    fig, ax = plt.subplots(2, len(cells), figsize=(W, 3.9), sharex="col", sharey="row", gridspec_kw=dict(width_ratios=w, wspace=0.04, hspace=0.07, left=.09, right=.995, top=.92, bottom=.08))
+    fig, ax = plt.subplots(2, len(cells), figsize=(W, 3.9), sharex="col", sharey="row", gridspec_kw=dict(width_ratios=w, wspace=0.04, hspace=0.07, left=.09, right=.995, top=.90, bottom=.08))
     M = (("ols", "Ordinary least squares", "^", G, "white"), ("ar", "AR($p$) covariance", "s", K, "white"), ("fold_prof", "Fold covariance", "o", R, R))
     for j, (ti, nm, dat, n) in enumerate(cells):
         x = np.arange(len(nm))
@@ -123,7 +123,7 @@ def coverage(cells):
                 p, e = wilson(dat[m][i], n)
                 a.errorbar(x + (q - 1) * .24, p, yerr=e, fmt=mk, ms=4.3, color=c, mfc=f, mew=1, lw=.9, label=l)
             a.set_ylim(*yl); a.set_xlim(-.6, len(nm) - .4); a.set_xticks(x, nm); a.tick_params(axis="x", length=0)
-        ax[0, j].set_title(ti, loc="center"); letter(ax[0, j], "abcd"[j], x=0, y=1.12)
+        ax[0, j].set_title("%s\n$n$ = %d" % (ti, n), loc="center"); letter(ax[0, j], "abcd"[j], x=0, y=1.21)
     ax[0, 0].set_ylabel("Coverage of the\n68.3 % interval"); ax[1, 0].set_ylabel("Coverage of the\n95 % interval")
     h, l = ax[0, 0].get_legend_handles_labels(); fig.legend(h, l, loc="upper center", bbox_to_anchor=(.5, .035), ncols=3)
     return fig
@@ -188,7 +188,7 @@ def calibration(D):
     fig = plt.figure(figsize=(W, 4.6)); x = np.arange(4)
     gs = fig.add_gridspec(2, 5, width_ratios=[1, .20, 1, .42, 1], wspace=0, hspace=.24, left=.09, right=.995, top=.95, bottom=.12)
     ax = np.array([[fig.add_subplot(gs[i, 2 * j]) for j in range(3)] for i in range(2)])
-    S = (("none", "No correction", "^", G, "white"), ("global", "One factor", "s", K, "white"), ("binned", "Factor by estimated $f_2$", "o", R, R))
+    S = (("none", "No correction", "^", G, "white"), ("global", "One factor", "s", K, "white"), ("binned", "Factor chosen by estimated $f_2$", "o", R, R))
     for i, ab in enumerate(("thin", "thick")):
         d = D[ab]
         for j, (p, nm) in enumerate((("B2", "$B_2$"), ("f2", "$f_2$"))):
@@ -201,7 +201,7 @@ def calibration(D):
         a = ax[i, 2]
         for q, (k, l, mk, c, f) in enumerate(S[1:]):
             a.plot(x + (q - .5) * .22, d["width"][k], mk, ms=4.8, color=c, mfc=f, mew=1)
-        a.set(ylabel="Median width of the\n95 % interval of $B_2$ (T)", ylim=(0, None)); a.set_title("%s absorber, $B_2$" % ab.capitalize())
+        a.set(ylabel="Median width of the\n95 % interval of $B_2$ (T)", ylim=(0, 4.2)); a.set_yticks(range(5)); a.set_title("%s absorber, $B_2$" % ab.capitalize())
         for j in range(3):
             letter(ax[i, j], "abcdef"[3 * i + j]); ax[i, j].tick_params(axis="x", length=0); ax[i, j].set_xticks(x, [""] * 4) if i == 0 else None
     for j in range(3):
@@ -218,10 +218,10 @@ def real(rows, net=True):
         if i % 2:
             ax.axhspan(y[i] - .5, y[i] + .5, color="#F3F3F3", lw=0)
         o = (.28, .10, -.10, -.28) if net else (.15, 0, -.15, 0)
-        ax.errorbar(s0, y[i] + o[0], xerr=e0, fmt="s", color=K, ms=4.5, lw=1, label=("Thin, least squares" if net else "Thin absorber") if i == 0 else None)
+        ax.errorbar(s0, y[i] + o[0], xerr=e0, fmt="s", color=K, ms=4.5, lw=1, label=("Thin, least squares" if net else "Thin absorber, ± one standard error") if i == 0 else None)
         if net:
             ax.errorbar(m0, y[i] + o[1], xerr=d0, fmt="s", color=K, mfc="white", ms=4, lw=.8, label="Thin, network" if i == 0 else None)
-        ax.errorbar(s1, y[i] + o[2], xerr=[[s1 - ci[0]], [ci[1] - s1]], fmt="o", color=R, ms=4.8, lw=1, label=("Thick, least squares" if net else "Thick absorber") if i == 0 else None)
+        ax.errorbar(s1, y[i] + o[2], xerr=[[s1 - ci[0]], [ci[1] - s1]], fmt="o", color=R, ms=4.8, lw=1, label=("Thick, least squares" if net else "Thick absorber, 68.3 % profile range") if i == 0 else None)
         if net:
             ax.errorbar(m1, y[i] + o[3], xerr=d1, fmt="o", color=R, mfc="white", ms=4.2, lw=.8, label="Thick, network" if i == 0 else None)
         ax.text(1.02, y[i], ("%+.1f" % bic).replace("-", "\u2212"), transform=ax.get_yaxis_transform(), va="center", ha="left", fontsize=9)
@@ -245,8 +245,8 @@ def data_spectra():
     for name in ("LaFeO3_800", "La0.75Y0.25FeO3"):
         v, y, B = data[name]; vf = np.linspace(v.min(), v.max(), 6000); f = {}
         for thick in (False, True):
-            q = T.real_row(name, "D", thick)["q_ar"]
-            c = M.linear_part(q, v, y, "D", thick, B); th, a, t = M.unpack("D", q, thick)
+            row = T.real_row(name, "D", thick); q, c = row["q_ar"], row["c_ar"]     # background under the AR covariance
+            th, a, t = M.unpack("D", q, thick)
             f[thick] = [100 * (M.counts(x, "D", th, a, c, t) / B - 1) for x in (v, vf)] + [q[2]]
         sd = 100 * np.sqrt(var * np.mean(B * (1 + y / 100))) / B
         out.append((SIX_LABELS[SIX.index(name)], v, y, f[False][0], f[True][0], sd, f[False][2], f[True][2],

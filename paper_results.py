@@ -35,6 +35,21 @@ def coverage(d, method, j):
     return np.mean(r <= 1.0), np.mean(r <= 1.96)
 
 
+def paired_difference(a, b, z=1.96):
+    """p_a - p_b for paired hits, with Newcombe's interval (Stat. Med. 17, 2635, method 10)."""
+    n = len(a); e, f, g, h = [int(np.sum(x)) for x in (a & b, a & ~b, ~a & b, ~a & ~b)]
+
+    def wilson(k):
+        p = k / n; c = p + z * z / (2 * n); s = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+        return (c - s) / (1 + z * z / n), (c + s) / (1 + z * z / n)
+    p1, p2 = (e + f) / n, (e + g) / n; (l1, u1), (l2, u2) = wilson(e + f), wilson(e + g)
+    A = (e + f) * (g + h) * (e + g) * (f + h); q = e * h - f * g
+    phi = 0 if A == 0 else (max(q - n / 2, 0) if q > 0 else q) / np.sqrt(A)
+    lo = p1 - p2 - np.sqrt((p1 - l1) ** 2 - 2 * phi * (p1 - l1) * (u2 - p2) + (u2 - p2) ** 2)
+    hi = p1 - p2 + np.sqrt((u1 - p1) ** 2 - 2 * phi * (u1 - p1) * (p2 - l2) + (p2 - l2) ** 2)
+    return p1 - p2, lo, hi, f, g
+
+
 def bin_of(f2):
     return np.clip(np.searchsorted(EDGES, f2, side="right") - 1, 0, 3)
 

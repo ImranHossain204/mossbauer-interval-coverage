@@ -19,6 +19,7 @@ Repository: <https://github.com/ImranHossain204/mossbauer-interval-coverage>
 | `raw_exchange.py`, `raw_benchmark.py` | Raw counts against folded spectra (section 3.2, supplementary section S2) |
 | `bic_common.py`, `eval_profile.py` | BIC with one likelihood for both models (section 3.4); profile-likelihood intervals (section 3.3) |
 | `eval_classical.py`, `report_rq.py`, `verify_rerun.py` | The fit used everywhere and fits started from the truth (sections S3, S4); fold points, count levels and new seeds (section 3.6) |
+| `edge_check.py` | Rule of the archived folds for the first channel, and its effect on the coverage (section 2.1, supplementary section S7) |
 | `noise_check.py` | Raw counts and fold noise (sections 2.2, 3.1, figure 1) |
 | `real_week2.py`, `real_profiles.py`, `fit_real_week1.py` | Measured spectra: fits, likelihood profiles, source width (section 3.7, table 5, tables S11, S12) |
 | `nets.py`, `train_all.py`, `eval_neural.py`, `neural_shift.py`, `eval_rq1.py`, `report_rq1.py`, `real_neural.py` | Neural networks and optimiser starts (supplementary sections S3, S6) |
@@ -27,7 +28,7 @@ Repository: <https://github.com/ImranHossain204/mossbauer-interval-coverage>
 | `smoke_test.py` | Quick check that a checkout reproduces the paper |
 | `spectra/` | Archived spectra: raw 1,024-channel counts, WMOSS folded exports (`ex.txt`) and WMOSS fit outputs, one folder per record |
 | `results/` | Result files behind every table and figure |
-| `tables/` | Tables 3–5 and S2–S13 as CSV, and `numbers_in_text.txt` with the main numbers quoted in the text |
+| `tables/` | Tables 3–5 and S2–S14 as CSV, and `numbers_in_text.txt` with the main numbers quoted in the text |
 | `figures/` | Figures 1–6, S1 and S2 (PDF and PNG) |
 | `logs/` | Printed output of the robustness, new-seed and network runs |
 
@@ -42,6 +43,8 @@ Which file is behind what:
 | Table 4, figure 4, tables S6–S10 | `results/prior_starts__T_*.npz` |
 | Table 5, figures 5, 6, tables S11, S12 | `results/real_week2.npy`, `results/real_profiles.npy` |
 | Table S5 | `results/rq1__*.npz` |
+| Profile intervals (section 3.3) | `results/profile_prior__T_thin__thin.npz` |
+| Section S7, table S14 | `results/edge_archive.npz`, `results/edge__*.npz` |
 | Section S4 | `results/D_*__thick__fold.npz`, `results/amax5__*.npz` |
 | Table S13, figures S1, S2 | `results/neural_shift.npz`, `results/real_neural.npy` |
 | Section 3.6 | `logs/fp512.*`, `logs/low_counts_*`, `logs/new_seeds_*` |
@@ -82,12 +85,13 @@ All scripts are run from the repository root. The files in `results/` are those 
 4. **Coverage, thickness and calibration** (sections 3.3–3.5): `python prior_starts.py`. The spectra are generated from their seeds, and every fit starts from six random draws.
 5. **BIC with one likelihood** (section 3.4), needs the sets of step 8: `python bic_common.py D_thick 200`, `python bic_common.py D_thin 200`.
 6. **Other fold points and count levels** (section 3.6): `python verify_rerun.py <cell> [n]` (cells `Dthin_thin`, `Dthick_thin`, `Dthick_thick`, `Tthin_thin`) with `MOSS_FP=512.0` or `512.5`, or with `MOSS_BMIN=5e4 MOSS_BMAX=2.5e5`; without them it repeats the main cells with new seeds. `MOSS_NOTRUTH=1` fits the same spectra from six random starts (logs `*_prior_starts.log`).
+   Profile-likelihood intervals (section 3.3): `python eval_profile.py 150`. First folded channel (section S7): `python edge_check.py archive coverage`.
 7. **Measured spectra** (section 3.7): `python real_week2.py`, `python real_profiles.py`, and `python real_neural.py` (needs the networks).
 8. **Simulated sets** (about 214 MB in `data/`, not tracked): `python make_datasets.py` makes 24,000 training, 2,000 validation and 600 test spectra for each of the four generators. Steps 5, 9 and 10 read them.
-9. **Fits started from the truth, amplitude bound, profile intervals** (sections S3, S4, 3.3): `python eval_classical.py <generator> <analysis> fold [n]`, e.g. `python eval_classical.py D_thick thick fold 200`; `MOSS_AMAX=5 MOSS_TAG=amax5__ python eval_classical.py D_thin thick fold 150`; `python eval_profile.py T_thin thin 150`.
+9. **Fits started from the truth, amplitude bound** (sections S3, S4): `python eval_classical.py <generator> <analysis> fold [n]`, e.g. `python eval_classical.py D_thick thick fold 200`; `MOSS_AMAX=5 MOSS_TAG=amax5__ python eval_classical.py D_thin thick fold 150`.
 10. **Networks** (section S6, table S5; needs PyTorch): `python train_all.py`, then `python eval_neural.py`, `python neural_shift.py`, `python eval_rq1.py <generator>`, `python report_rq1.py`. Networks are written to `models_w2/`; the trained ones are available from the corresponding author.
 
-Environment variables: `MOSS_FP` (fold point, default 512.11), `MOSS_BMIN` / `MOSS_BMAX` (range of the baseline counts), `MOSS_AMAX` (upper bound on the absorption amplitude, default 0.5), `MOSS_GSRC` (source line width in mm s⁻¹, default 0.12), `MOSS_TAG` (prefix of the result file), `MOSS_NOTRUTH=1` (six random starts instead of the truth and two).
+Environment variables: `MOSS_FP` (fold point, default 512.11), `MOSS_EDGE=periodic` (the rule of the archived folds for the first channel; the simulations of the paper use the default, `clamp`), `MOSS_BMIN` / `MOSS_BMAX` (range of the baseline counts), `MOSS_AMAX` (upper bound on the absorption amplitude, default 0.5), `MOSS_GSRC` (source line width in mm s⁻¹, default 0.12), `MOSS_TAG` (prefix of the result file), `MOSS_NOTRUTH=1` (six random starts instead of the truth and two).
 
 The paper's runs used Python 3.13, NumPy 2.x, SciPy 1.x and Matplotlib 3.x on CPU. Fits are deterministic given the seeds, up to the tolerance of the optimiser; network training is not bit-reproducible across hardware.
 

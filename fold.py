@@ -17,6 +17,12 @@ counts this gives a lag-1 correlation of
 
 which is the value the residual analysis of the archived spectra shows.
 
+The first sampling position of channel 0 is -0.39 for FP = 512.11, just outside
+the record. The archived folds interpolate there between raw channels 1023 and 0
+(EDGE = "periodic", see edge_check.py). The simulations of the paper move that
+one position to raw channel 0 (EDGE = "clamp", the default), in the generator
+and in the covariance alike. No other channel is affected.
+
 The archived percent-absorption file relates to F by
     y = 100 * (F / B - 1),   B = header baseline (folded counts).
 """
@@ -28,6 +34,7 @@ N_RAW, N_FOLD = 1024, 512
 # Fold point used wherever fp is not passed. Overridable for the robustness
 # study (MOSS_FP environment variable); the archive's value is 512.11.
 FP_DEFAULT = float(os.environ.get("MOSS_FP", "512.11"))
+EDGE = os.environ.get("MOSS_EDGE", "clamp")
 
 
 def _weights(fp):
@@ -37,10 +44,14 @@ def _weights(fp):
     xb = c + 511.5 - k            # second half, mirrored
     out = []
     for x in (xa, xb):
-        x = np.clip(x, 0, N_RAW - 1)
+        if EDGE == "clamp":
+            x = np.clip(x, 0, N_RAW - 1)
         j = np.floor(x).astype(int)
         w = x - j
-        out.append((j, np.clip(j + 1, 0, N_RAW - 1), w))
+        if EDGE == "clamp":
+            out.append((j, np.clip(j + 1, 0, N_RAW - 1), w))
+        else:
+            out.append((j % N_RAW, (j + 1) % N_RAW, w))
     return out
 
 
