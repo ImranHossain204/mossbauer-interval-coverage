@@ -5,7 +5,10 @@ seeds and freshly simulated spectra (no saved datasets, no saved results).
 Usage: python3 verify_rerun.py <cell> [n]
   cell: Dthin_thin | Dthick_thin | Dthick_thick | Tthin_thin
 Prints coverage (68/95), bias for each target and method, plus the
-thin-vs-thick dBIC detection rate when run for Dthick_thick (it fits both).
+thin-vs-thick dBIC detection rate when run for Dthick_thick (it fits both). Here
+each model is weighted with the covariance of its own OLS curve, which differs from
+the common covariance of bic_common.py and low_counts.py, so this rate is not used in
+the paper.
 MOSS_NOTRUTH=1 fits the same spectra from six prior draws instead of the truth
 and two draws. That makes no difference for the distribution model (see
 tables/numbers_in_text.txt), so it is needed for the two-site cell only.

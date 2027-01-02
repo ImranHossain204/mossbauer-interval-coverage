@@ -1,0 +1,11 @@
+diag D_thin__thin 300 42 s
+diag D_thick__thick 200 691 s
+diag T_thin__thin 300 25 s
+ordered T_thin__thin 300 25 s
+ordered T_thick__thick 200 75 s
+native T_thin__thin 300 31 s
+native T_thick__thick 200 76 s
+native T_calib_thin__thin 1500 170 s
+native T_calib_thick__thick 800 369 s
+native T_thin__thick 200 280 s
+native T_thick__thin 300 29 s

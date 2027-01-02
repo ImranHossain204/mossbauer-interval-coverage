@@ -1,0 +1,3 @@
+T_thin 200 49 s 
+D_thick 200 1078 s dBIC > 0: 28, > 6: 7
+D_thin 200 1431 s dBIC > 0: 1, > 6: 0

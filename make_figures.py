@@ -137,7 +137,7 @@ def network(s, sd):
     for k, (src, key, l, mk, c, f) in enumerate((("n", "inprior_mu", "Network", "o", R, R), ("b", "box_est", "Least squares, bounded", "D", K, "white"), ("l", "inprior_est", "Least squares", "s", K, K))):
         e = [np.sqrt(np.mean((s[key][:, j] - Y[:, j]) ** 2)) / sd[i] for i, (j, _) in enumerate(P)]
         ax[0].plot(e, y + (1 - k) * .22, mk, ms=4.5, color=c, mfc=f, mew=1, label=l)
-    ax[0].set_yticks(y, [p[1] for p in P]); ax[0].set_ylim(-.6, 2.6); ax[0].tick_params(axis="y", length=0); ax[0].set(xlabel="RMSE / prior s.d.", xlim=(0, None))
+    ax[0].set_yticks(y, [p[1] for p in P]); ax[0].set_ylim(-.6, 2.6); ax[0].tick_params(axis="y", length=0); ax[0].set(xlabel="RMSE / test-set SD", xlim=(0, None))
     for k, (j, nm) in enumerate(P):
         a = ax[k + 1]; x = np.arange(5); a.axhline(.683, color=G, lw=.8, ls=(0, (4, 2)))
         for q, (e, u, l, mk, c) in enumerate((("mu", "sd", "network", "o", R), ("est", "se", "least squares", "s", K))):
@@ -147,7 +147,7 @@ def network(s, sd):
         a.axvline(.5, color=LG, lw=.6); a.set_ylim(0, 1); a.set_xlim(-.5, 4.5); a.set_xticks(x, labs, rotation=40, ha="right", rotation_mode="anchor"); a.set_title(nm)
         a.tick_params(axis="x", length=0)
         a.tick_params(labelleft=False, labelright=(k == 2))
-    ax[3].yaxis.set_label_position("right"); ax[3].set_ylabel("Coverage of the 68.3 % interval"); ax[2].set_xlabel("Quantity moved outside the training range")
+    ax[3].yaxis.set_label_position("right"); ax[3].set_ylabel("Coverage of the 68.3 % interval"); ax[2].set_xlabel("Quantity with a shifted range")
     for i, t in enumerate("abcd"):
         letter(ax[i], t)
     h, l = ax[0].get_legend_handles_labels(); fig.legend(h, l, loc="upper center", bbox_to_anchor=(.48, -.13), ncols=3)
@@ -155,7 +155,7 @@ def network(s, sd):
 
 
 def thickness(t, e_thin, e_thick, det, prof):
-    """det: list of (label, [(k, n) per t bin]); prof: list of (label, t, dchi2, sB)."""
+    """det: list of (label, [(k, n) per t bin]); prof: list of (label, t, dchi2, sB, dchi2 of the thin model)."""
     fig, ax = plt.subplots(2, 2, figsize=(W, 5.0), gridspec_kw=dict(wspace=.22, hspace=.36, left=.08, right=.99, top=.96, bottom=.09)); ax = ax.ravel()
     ed = np.array([.5, 1.5, 2.5, 3.5, 4.5, 5.5, 7.]); mid = .5 * (ed[1:] + ed[:-1]); mean = lambda e: [e[(t >= a) & (t < b)].mean() for a, b in zip(ed[:-1], ed[1:])]
     ax[0].axhline(0, color=G, lw=.6)
@@ -169,9 +169,10 @@ def thickness(t, e_thin, e_thick, det, prof):
             ax[1].text(xx, pp + eu + .025, "%d/%d" % (kk, nn), ha="center", va="bottom", fontsize=8, color=c)
     ax[1].set_xticks(range(3), ["0.5–2", "2–4", "4–7"]); ax[1].tick_params(axis="x", length=0)
     ax[1].set(xlabel="True thickness $t$", ylabel="Fraction where BIC prefers thick", ylim=(0, 1.38), xlim=(-.55, 2.55)); ax[1].set_yticks([0, .2, .4, .6, .8, 1]); ax[1].legend(loc="upper left")
-    for (l, x, d, s), c, ls, mk in zip(prof, (R, K), ("-", "--"), ("o", "s")):
+    for (l, x, d, s, thin), c, ls, mk in zip(prof, (R, K), ("-", "--"), ("o", "s")):
         m = d <= 3.84; b = np.argmin(d)
         ax[2].plot(x, d, color=c, ls=ls, lw=1.3, label=l)
+        ax[2].plot([0], [thin], mk, color=c, mfc="white", ms=5.5, mew=1.1, clip_on=False, zorder=5)        # thin model, fitted separately
         ax[3].plot(x[m], s[m], color=c, ls=ls, lw=1.3, marker=mk, markevery=[int(b - np.argmax(m))], ms=5.5, label=l)
     for lev, l in ((1, "68.3 %"), (3.84, "95 %")):
         ax[2].axhline(lev, color=G, lw=.7, ls=":"); ax[2].text(5.6, lev + .2, l, ha="center", va="bottom", fontsize=8)
@@ -272,7 +273,7 @@ def data_thickness():
     prof = []
     for name in ("LaFeO3_800", "La0.75Y0.25FeO3"):
         r = T.PROFILES[name]; g, c, q = r["t5"]
-        prof.append((SIX_LABELS[SIX.index(name)], g, (c - r["sb"]) / r["s2"], q[:, 2]))
+        prof.append((SIX_LABELS[SIX.index(name)], g, (c - r["sb"]) / r["s2"], q[:, 2], (r["thin"][1] - r["sb"]) / r["s2"]))
     k = T.METHODS.index("fold_prof"); tr = b["truth"]
     return tr[:, 6], a["est"][:n, k, 2] - tr[:, 2], b["est"][:, k, 2] - tr[:, 2], det, prof
 

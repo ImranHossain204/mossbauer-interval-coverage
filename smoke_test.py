@@ -7,7 +7,7 @@ smoke_test.py -- quick check (a few seconds) that this checkout reproduces the p
 3. The first test spectra of the thin distribution model are regenerated from their
    seeds and match the truths stored in results/, and refitting the first one from
    six random starts gives the stored estimates.
-4. tables/ holds what make_tables.py computes from results/ (tables 4, 5, S4 and S6-S12 checked).
+4. tables/ holds what make_tables.py computes from results/ (tables 4, 5, S4, S6-S12 and S15-S17 checked).
 """
 import csv
 import numpy as np
@@ -55,7 +55,7 @@ ok &= diff < 1e-3
 
 # 4. stored tables
 make_tables.write = lambda name, header, rows: make_tables.T_OUT.__setitem__(name, [header] + rows)
-make_tables.coverage_table(); make_tables.calibration(); make_tables.measured()
+make_tables.coverage_table(); make_tables.calibration(); make_tables.measured(); make_tables.controls()
 for name, rows in make_tables.T_OUT.items():
     with open(f"tables/table_{name}.csv", newline="", encoding="utf-8") as f:
         same = list(csv.reader(f)) == [[str(x) for x in r] for r in rows]

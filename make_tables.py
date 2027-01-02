@@ -22,7 +22,7 @@ SETS = [("Distribution thin", "D_thin__thin"), ("Distribution thick", "D_thick__
 SPECTRA = [("LaFeO3 600 C", "LaFeO3_600"), ("LaFeO3 800 C", "LaFeO3_800"),
            ("LaFeO3 '1000 C'", "LaFeO3_1000"), ("LaFeO3 '1200 C'", "LFO1200_raw"),
            ("La0.875Y0.125FeO3", "La0.875Y0.125FeO3"), ("La0.75Y0.25FeO3", "La0.75Y0.25FeO3")]
-TRUE_BINS = ["< 0.15", "0.15-0.25", "0.25-0.35", "> 0.35"]
+TRUE_BINS = ["< 0.15", "0.15-0.25", "0.25-0.35", ">= 0.35"]      # a limit belongs to the higher bin
 EST_BINS = ["< 0.15", "0.15-0.25", "0.25-0.35", ">= 0.35"]
 pair = lambda c: "%.3f/%.3f" % tuple(c)
 T_OUT = {}
@@ -78,7 +78,7 @@ def calibration():
         for k in range(4):
             m = c["est_bin"] == k
             s9.append([A + ", " + EST_BINS[k], int(m.sum())] + [int(c["hit"][p][q][m].sum()) for p in ("B2", "f2") for q in R.MODES])
-            s10.append([A + ", " + EST_BINS[k]] + [int(np.sum(m & (c["true_bin"] == i))) for i in range(4)])
+            s10.append([A + ", " + EST_BINS[k]] + ["%d/%d" % (c["hit"]["B2"]["binned"][k2].sum(), k2.sum()) for i in range(4) for k2 in [m & (c["true_bin"] == i)]])
     modes = ["no correction", "one factor", "factor by f2_hat"]
     widths = ["width one factor (T)", "width factor by f2_hat (T)"]
     write("4", ["spectra by true f2", "n"] + modes + widths, t4)
@@ -86,7 +86,7 @@ def calibration():
     write("S7", ["absorber, true f2", "n"] + modes + widths, s7)
     write("S8", ["absorber, true f2", "n"] + modes, s8)
     write("S9", ["absorber, estimated f2", "n"] + [p + " " + m for p in ("B2", "f2") for m in modes], s9)
-    write("S10", ["absorber, estimated f2"] + ["true " + b for b in TRUE_BINS], s10)
+    write("S10", ["absorber, estimated f2 (B2 covered/spectra)"] + ["true " + b for b in TRUE_BINS], s10)
 
 
 def coverage_table():
@@ -143,6 +143,44 @@ def network():
 def network_columns():
     """parameter, column in the truths and least-squares estimates, column in the network output"""
     return [("B1", 1, 1), ("B2", 5, 5), ("f2", 8, 8)]
+
+
+def score(e, s, t):
+    """mean error, median |error|, RMSE, hits at 68.3 % and 95 %"""
+    d, r = e - t, np.abs(e - t) / s
+    return d.mean(), np.median(np.abs(d)), np.sqrt(np.mean(d ** 2)), int(np.sum(r <= 1)), int(np.sum(r <= 1.96))
+
+
+def selection_rows(gen="D_thick", low=False, limit=0):
+    t, ((e0, s0), (e1, s1)), d = R.selection(gen, low); p = d > limit; rule = (np.where(p, e1, e0), np.where(p, s1, s0))
+    return [("All, always thin", *score(e0, s0, t), len(t)), ("All, chosen by BIC", *score(*rule, t), len(t)), ("All, always thick", *score(e1, s1, t), len(t)),
+            ("BIC keeps thin, thin fit", *score(e0[~p], s0[~p], t[~p]), int(np.sum(~p))), ("BIC keeps thin, thick fit", *score(e1[~p], s1[~p], t[~p]), int(np.sum(~p))),
+            ("BIC prefers thick, thin fit", *score(e0[p], s0[p], t[p]), int(p.sum())), ("BIC prefers thick, thick fit", *score(e1[p], s1[p], t[p]), int(p.sum()))]
+
+
+LOW_ROWS = [("Distribution thin, fitted as thin", "D_thin", "thin", "B0", 1), ("Distribution thin, fitted as thin", "D_thin", "thin", "sB", 2),
+            ("Distribution thick, fitted as thick", "D_thick", "thick", "B0", 1), ("Distribution thick, fitted as thick", "D_thick", "thick", "sB", 2),
+            ("Distribution thick, fitted as thin", "D_thick", "thin", "sB", 2),
+            ("Two-site thin, fitted as thin", "T_thin", "thin", "B1", 1), ("Two-site thin, fitted as thin", "T_thin", "thin", "B2", 5), ("Two-site thin, fitted as thin", "T_thin", "thin", "f2", 8)]
+
+
+def controls():
+    """Tables S15 (profiles), S16 (model chosen by BIC) and S17 (low counts)."""
+    c, f2, _ = R.profile_comparison(); rows = []
+    for lab, p, m in (("B1", "B1", f2 > 0), ("B2", "B2", f2 > 0), ("f2", "f2", f2 > 0), ("B2, f2 < 0.15", "B2", f2 < 0.15)):
+        x = c[p]; rows.append([lab, int(m.sum())] + [int(x[k][m].sum()) for k in ("main", "final", "profile")]
+                              + [int(np.sum((x["profile"] & ~x["final"])[m])), int(np.sum((~x["profile"] & x["final"])[m])), int(x["open"][m].sum())])
+    write("S15", ["parameter", "n", "SE, main test", "SE, final minimum", "profile", "gained", "lost", "open at a bound"], rows)
+    write("S16", ["spectra and rule", "n", "mean error (T)", "median absolute error (T)", "RMSE (T)", "68.3 % coverage", "95 % coverage"],
+          [[l, n, "%+.3f" % a if abs(a) >= 5e-4 else "0.000", "%.3f" % b, "%.3f" % q, "%.3f" % (h / n), "%.3f" % (k / n)] for l, a, b, q, h, k, n in selection_rows()])
+    rows = []
+    for lab, gen, ana, p, j in LOW_ROWS:
+        d = R.load("low_counts__" + gen); main = R.starts("%s__%s" % (gen, ana)); n = len(d["truth"])
+        assert np.allclose(main["truth"][:n], d["truth"])
+        low = lambda m: pair([np.mean(np.abs(d["est_" + ana][:, m, j] - d["truth"][:, j]) <= z * d["se_" + ana][:, m, j]) for z in (1, 1.96)])
+        x = R.ratio(main, R.FOLD, j, n)
+        rows.append([lab, p, pair((np.mean(x <= 1), np.mean(x <= 1.96))), low(R.FOLD), low(1), low(0), "%+.3f" % np.mean(d["est_" + ana][:, R.FOLD, j] - d["truth"][:, j])])
+    write("S17", ["spectra", "parameter", "main level, fold cov.", "low, fold cov.", "low, ar", "low, ols", "mean error, low"], rows)
 
 
 def text_numbers(boot=20000):
@@ -247,6 +285,38 @@ def text_numbers(boot=20000):
         say("     corrected 95 %% intervals of f2 that reach below 0: %.0f %%, above 1: %.0f %%; 90th percentile of the B2 width %.1f T", 100 * np.mean(e[:, 8] - c["width"]["f2"]["binned"] / 2 < 0), 100 * np.mean(e[:, 8] + c["width"]["f2"]["binned"] / 2 > 1), np.percentile(w["binned"], 90))
         weak = c["true_bin"] == 0; say("     sites below 0.15 with an estimate above 0.15: %d of %d", np.sum(weak & (c["est_bin"] > 0)), weak.sum())
 
+        say("     calibration and test spectra both resampled, 95 %% coverage of B2: one factor %.3f-%.3f, chosen %.3f-%.3f, difference %+.3f to %+.3f", *R.resampled_calibration(ab).ravel())
+        d = R.starts("T_%s__%s" % (ab, ab)); K = c["factors"][0.95, "B2"][0]; q = weak & (c["est_bin"] > 0)
+        known = np.abs(d["est"][:, F, 5] - d["truth"][:, 5]) <= K[c["true_bin"]] * 1.96 * d["se"][:, F, 5]
+        say("     weak sites with an estimate above 0.15: covered %d, with the factor of the true bin %d, of %d", h["binned"][q].sum(), known[q].sum(), q.sum())
+
+    say("SECTION 3.6, LOW COUNTS")
+    for gen in ("D_thick", "D_thin"):
+        d = R.load("low_counts__" + gen); hi = R.bic(gen)["dbic"]
+        say("  %s: thick model preferred %d of %d (main level %d), by more than 6 %d (%d); lost %d, gained %d", gen, np.sum(d["dbic"] > 0), len(hi), np.sum(hi > 0), np.sum(d["dbic"] > 6), np.sum(hi > 6), np.sum((hi > 0) & ~(d["dbic"] > 0)), np.sum(~(hi > 0) & (d["dbic"] > 0)))
+        for l, a, b, q, h, k, n in selection_rows(gen, True):
+            if n: say("     %s (%d): mean error %+.3f T, median |error| %.3f, RMSE %.3f, coverage %.1f/%.1f %%", l, n, a, b, q, 100 * h / n, 100 * k / n)
+    d = R.load("low_counts__D_thick"); p = d["dbic"] > 0
+    say("  thick spectra where BIC prefers the thick model: median fitted t %.1f, true %.1f", np.median(d["est_thick"][p, F, 6]), np.median(d["truth"][p, 6]))
+    say("  main level, dBIC > 6 as the rule: %s", selection_rows(limit=6)[1])
+
+    say("SUPPLEMENT S8")
+    for name in ("T_thin__thin", "T_thick__thick", "T_calib_thin__thin", "T_calib_thick__thick", "T_thin__thick", "T_thick__thin"):
+        d = R.load("native__" + name); q = d["est"]; sw = q[:, 1] < q[:, 5]; f = np.where(sw, 1 - q[:, 8], q[:, 8]); a = R.starts(name)["est"][:, F]
+        say("  %s: fields exchanged in %d of %d, lower-field weight above 0.60 in %d, native weight at 0.60 in %d, at 0.005 in %d; largest difference from the stored fits %.1e", name, sw.sum(), len(q), np.sum(f > 0.60 + 1e-6), np.sum(q[:, 8] > 0.6 - 1e-5), np.sum(q[:, 8] < 0.005 + 1e-5), np.abs(f - a[:, 8]).max())
+        z = np.abs(a[:, 5] - d["truth"][:, 5]) / R.starts(name)["se"][:, F, 5]; say("     95 %% coverage of B2 where exchanged: %d of %d", np.sum(z[sw] <= 1.96), sw.sum())
+    for name in ("T_thin__thin", "T_thick__thick"):
+        o, a = R.load("ordered__" + name), R.starts(name); s2 = a["chi2"] / (512 - R.load("native__" + name)["est"].shape[1] - 3); g = (a["chi2"] - o["ss"]) / s2
+        say("  %s, ordered fields: delta chi2 better than 0.1 in %d, worse in %d", name, np.sum(g > .1), np.sum(g < -.1))
+        for p, j in R.PARS["T"][1:]:
+            x = [np.mean(np.abs(o["est"][:, j] - o["truth"][:, j]) <= z * o["se"][:, j]) for z in (1, 1.96)]
+            say("     %s: coverage %s (main %s), RMSE %.3f (%.3f), median |error| %.3f (%.3f)", p, pc(x), pc(R.coverage(a, F, j)), *[g2(x2) for g2 in (lambda u: np.sqrt(np.mean(u ** 2)), lambda u: np.median(np.abs(u))) for x2 in (o["est"][:, j] - o["truth"][:, j], a["est"][:, F, j] - a["truth"][:, j])])
+    for name in ("D_thin__thin", "D_thick__thick", "T_thin__thin"):
+        d, a = R.load("diag__" + name), R.starts(name)
+        for p, j in R.PARS[name[0]]:
+            x = np.abs(d["est"][:, j] - d["truth"][:, j]) / d["se"][:, j]
+            say("  %s %s: variances only %s, OLS %s, full covariance %s; median ratio of SE to OLS %.3f", name, p, pc((np.mean(x <= 1), np.mean(x <= 1.96))), pc(R.coverage(a, 0, j)), pc(R.coverage(a, F, j)), np.median(d["se"][:, j] / a["se"][:, 0, j]))
+
     say("SECTION 3.7")
     rows = [(R.real_row(s, "D", False)["q_ar"], R.real_row(s, "D", True)["q_ar"]) for _, s in SPECTRA]
     say("  B0 thick minus thin: %.4f-%.4f T", min(b[1] - a[1] for a, b in rows), max(b[1] - a[1] for a, b in rows))
@@ -321,7 +391,7 @@ def text_numbers(boot=20000):
 
 if __name__ == "__main__":
     os.makedirs("tables", exist_ok=True)
-    raw_against_folded(); calibration(); coverage_table(); optimiser_starts(); measured(); network()
+    raw_against_folded(); calibration(); coverage_table(); optimiser_starts(); measured(); network(); controls()
     lines = text_numbers()
     with open("tables/numbers_in_text.txt", "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")

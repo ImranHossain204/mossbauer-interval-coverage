@@ -91,6 +91,53 @@ def calibrated(ab, level=0.95):
                 calib_bins=np.bincount(bin_of(c["est"][:, FOLD, 8]), minlength=4))
 
 
+def load(name):
+    with np.load("results/%s.npz" % name) as d:
+        return {k: d[k] for k in d.files}
+
+
+def resampled_calibration(ab, n=2000, seed=1):
+    """95 % coverage of B2 when calibration and test spectra are both drawn again with
+    replacement and the factors are computed anew: central 95 % for one factor and for
+    the factor chosen by f2_hat, and for their difference."""
+    c, t = starts("T_calib_%s__%s" % (ab, ab)), starts("T_%s__%s" % (ab, ab)); rng = np.random.default_rng(seed)
+    r, b = [], []
+    for d in (c, t):
+        r.append(np.abs(d["est"][:, FOLD, 5] - d["truth"][:, 5]) / d["se"][:, FOLD, 5]); b.append(bin_of(d["est"][:, FOLD, 8]))
+    out = []
+    for _ in range(n):
+        i, k = rng.integers(0, len(r[0]), len(r[0])), rng.integers(0, len(r[1]), len(r[1]))
+        q = np.array([np.quantile(r[0][i][b[0][i] == m], .95) for m in range(4)])
+        one, chosen = np.mean(r[1][k] <= np.quantile(r[0][i], .95)), np.mean(r[1][k] <= q[b[1][k]])
+        out.append([one, chosen, chosen - one])
+    return np.percentile(out, [2.5, 97.5], axis=0).T
+
+
+def profile_comparison():
+    """Two-site thin spectra of eval_profile.py: 95 % hits of B1, B2, f2 with the standard
+    error of the main test, with the standard error at the optimum that the scans reached,
+    and with the profile interval from that same optimum."""
+    p, m = load("profile_prior__T_thin__thin"), starts("T_thin__thin"); n = len(p["est"]); t = p["truth"]; out = {}
+    for k, (nm, j) in enumerate((("B1", 1), ("B2", 5), ("f2", 8))):
+        L = p["limits"][:, k, 1]
+        out[nm] = dict(main=np.abs(m["est"][:n, FOLD, j] - t[:, j]) <= 1.96 * m["se"][:n, FOLD, j],
+                       final=np.abs(p["est"][:, j] - t[:, j]) <= 1.96 * p["se"][:, j],
+                       profile=(t[:, j] >= L[:, 0]) & (t[:, j] <= L[:, 1]),
+                       open=L[:, 2:4].any(1), cross=np.where(L[:, 4] > 0)[0])
+    return out, t[:, 8], int(np.sum(p["restarts"] > 0))
+
+
+def selection(gen="D_thick", low=False):
+    """sigma_B (fold covariance, estimated scale) of the same 200 spectra under the thin and
+    the thick model, and the BIC difference of each spectrum."""
+    if low:
+        d = load("low_counts__" + gen); k = FOLD
+        return d["truth"][:, 2], [(d["est_" + a][:, k, 2], d["se_" + a][:, k, 2]) for a in ("thin", "thick")], d["dbic"]
+    a, b, c = starts(gen + "__thin"), starts(gen + "__thick"), bic(gen); n = len(c["dbic"])
+    assert np.allclose(a["truth"][:n], b["truth"][:n]) and np.allclose(a["B"][:n], c["B"][:n])
+    return a["truth"][:n, 2], [(d["est"][:n, FOLD, 2], d["se"][:n, FOLD, 2]) for d in (a, b)], c["dbic"]
+
+
 def bic(name="D_thick"):
     with np.load("results/bic_common__%s.npz" % name) as d:
         return {k: d[k] for k in d.files}

@@ -1,0 +1,5 @@
+parameter,n,"SE, main test","SE, final minimum",profile,gained,lost,open at a bound
+B1,150,137,134,138,4,0,1
+B2,150,119,116,127,11,0,0
+f2,150,129,126,135,9,0,19
+"B2, f2 < 0.15",40,22,20,25,5,0,0

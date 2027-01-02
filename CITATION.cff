@@ -13,8 +13,8 @@ authors:
     affiliation: "King Fahd University of Petroleum and Minerals"
 license: MIT
 repository-code: "https://github.com/ImranHossain204/mossbauer-interval-coverage"
-version: "1.2.0"
-date-released: "2026-12-31"
+version: "1.3.0"
+date-released: "2027-01-02"
 preferred-citation:
   type: article
   title: "Interval coverage for hyperfine parameters in folded Mössbauer spectra"
