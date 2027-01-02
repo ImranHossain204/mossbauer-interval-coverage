@@ -93,7 +93,7 @@ All scripts are run from the repository root. The files in `results/` are those 
 
 Environment variables: `MOSS_FP` (fold point, default 512.11), `MOSS_EDGE=periodic` (the rule of the archived folds for the first channel; the simulations of the paper use the default, `clamp`), `MOSS_BMIN` / `MOSS_BMAX` (range of the baseline counts), `MOSS_AMAX` (upper bound on the absorption amplitude, default 0.5), `MOSS_GSRC` (source line width in mm s⁻¹, default 0.12), `MOSS_TAG` (prefix of the result file), `MOSS_NOTRUTH=1` (six random starts instead of the truth and two).
 
-The paper's runs used Python 3.13, NumPy 2.x, SciPy 1.x and Matplotlib 3.x on CPU. Fits are deterministic given the seeds, up to the tolerance of the optimiser; network training is not bit-reproducible across hardware.
+The paper's runs used Python 3.13, NumPy 2.x, SciPy 1.x and Matplotlib 3.x on CPU; its tables and figures were written with Python 3.13.18, NumPy 2.5.3, SciPy 1.18.1 and Matplotlib 3.11.2. Fits are deterministic given the seeds, up to the tolerance of the optimiser; network training is not bit-reproducible across hardware.
 
 ## Licence
 

@@ -71,7 +71,7 @@ def spectra(cur, zoom):
                 rr.set_ylabel(nm)
         r1.tick_params(labelbottom=False); r2.set_xlabel("Velocity (mm s$^{-1}$)")
         if k == 0:
-            ax.set_ylabel("Absorption (%)"); h, l = ax.get_legend_handles_labels(); fig.legend(h, l, loc="upper center", bbox_to_anchor=(.54, 1.01), ncols=3)
+            ax.set_ylabel("Transmission change (%)"); h, l = ax.get_legend_handles_labels(); fig.legend(h, l, loc="upper center", bbox_to_anchor=(.54, 1.01), ncols=3)
     return fig
 
 

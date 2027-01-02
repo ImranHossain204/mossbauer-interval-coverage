@@ -120,13 +120,13 @@ def measured():
         def rng(key, f):
             lo, hi, open_ = R.profile_range(r, key, 3.84)
             return "[< %s]" % (f % hi) if open_ else "[%s, %s]" % (f % lo, f % hi)
-        t5.append([label, "%.3f" % b[1], "%.2f ± %.2f" % (a[2], thin["se_ar"][2]), "%.2f %s" % (r["qb"][2], rng("sB", "%.2f")),
+        t5.append([label, "%.3f ± %.3f" % (b[1], thick["se_ar"][1]), "%.2f ± %.2f" % (a[2], thin["se_ar"][2]), "%.2f %s" % (r["qb"][2], rng("sB", "%.2f")),
                    "%.1f %s" % (r["qb"][6], rng("t5", "%.1f")), "%+.1f" % (thin["bic_ar"] - thick["bic_ar"])])
         s11.append([label, thick["p"], "%.3f" % a[1], "%.3f" % b[1], "%.2f" % a[2], "%.2f" % b[2], "%.1f" % (100 * (1 - b[2] / a[2]))])
         for g, q, ss in r["src"]:
             d = (ss - r["sb"]) / r["s2"]
             src.setdefault(g, []).append("%.3f%s (%s)" % (q[2], "*" if q[4] < 0.0971 else "", "0" if g == 0.12 else "%+.2f" % d))
-    write("5", ["spectrum", "B0 (T)", "sigma_B thin (T)", "sigma_B thick (T)", "t", "delta BIC"], t5)
+    write("5", ["spectrum", "B0 thick (T)", "sigma_B thin (T)", "sigma_B thick (T)", "t", "delta BIC"], t5)
     write("S11", ["spectrum", "p", "B0 thin (T)", "B0 thick (T)", "sigma_B thin (T)", "sigma_B thick (T)", "decrease (%)"], s11)
     write("S12", ["source width (mm/s)"] + [l for l, _ in SPECTRA],
           [["%.3f" % g] + src[g] for g in (0.097, 0.11, 0.12, 0.13, 0.15, 0.17, 0.20)])
@@ -266,6 +266,14 @@ def text_numbers(boot=20000):
     say("  source width at 3.84: %.3f mm/s, leaving one spectrum out %.3f-%.3f", limit(tot), *(f([limit(np.delete(each, i, 0).sum(0)) for i in range(6)]) for f in (min, max)))
     shift = lambda lo, hi: max(abs(q[2] - [x for g0, x, _ in R.PROFILES[s]["src"] if g0 == 0.12][0][2]) for _, s in SPECTRA for g, q, _ in R.PROFILES[s]["src"] if lo <= g <= hi)
     say("  change of sigma_B from its value at 0.12 mm/s: at most %.3f T for 0.097-0.15, %.3f T for 0.11-0.13", shift(0.096, 0.151), shift(0.109, 0.131))
+
+    import make_figures
+    for name, o in zip(("800 C", "25 % Y"), make_figures.data_spectra()):        # the two spectra of figure 5
+        v, y, f0, f1, sd, d = o[1], o[2], o[3], o[4], o[5], np.abs(o[10] - o[9])
+        outer = (np.abs(v) > 7) & (np.abs(v) < 9.5)
+        z = [np.abs(y - f) / sd for f in (f0, f1)]
+        say("  %s: thin and thick fit differ by at most %.3f percentage points at %.2f mm/s (one channel: %.3f); largest |residual| thin/thick near the outermost lines %.1f/%.1f, elsewhere %.1f/%.1f",
+            name, d.max(), o[8][d.argmax()], sd, *(x[outer].max() for x in z), *(x[~outer].max() for x in z))
 
     say("SUPPLEMENT S3 AND S4")
     for name in ("D_thin__thin", "D_thick__thick", "T_thin__thin", "T_thick__thick"):

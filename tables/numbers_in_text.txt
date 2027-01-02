@@ -84,6 +84,8 @@ SECTION 3.7
   summed delta chi2 by source width: 0.097: 0.0, 0.1: 0.2, 0.11: 0.8, 0.12: 1.5, 0.13: 2.2, 0.14: 2.9, 0.15: 3.8, 0.17: 10.0, 0.2: 59.7, 0.25: 339.3
   source width at 3.84: 0.150 mm/s, leaving one spectrum out 0.150-0.154
   change of sigma_B from its value at 0.12 mm/s: at most 0.012 T for 0.097-0.15, 0.004 T for 0.11-0.13
+  800 C: thin and thick fit differ by at most 0.086 percentage points at 1.75 mm/s (one channel: 0.042); largest |residual| thin/thick near the outermost lines 5.7/4.6, elsewhere 3.5/3.3
+  25 % Y: thin and thick fit differ by at most 0.043 percentage points at -1.06 mm/s (one channel: 0.052); largest |residual| thin/thick near the outermost lines 4.0/3.9, elsewhere 3.2/3.4
 SUPPLEMENT S3 AND S4
   D_thin__thin: started from the truth, same estimates in 100 % of the spectra, coverage changes by at most 0.000
   D_thick__thick: started from the truth, same estimates in 100 % of the spectra, coverage changes by at most 0.000
